@@ -1,5 +1,7 @@
 /*
-Time Complexity: O(n^3)
+Time Complexity: O(n^3), space O(n^2)
+  - get_path: O(n + path length); neg_cycle_between: O(n)
+  - mark_neg_inf: O(n^3); do not run() again after marking.
   - You need **all-pairs shortest paths**
   - Graph is dense (many edges: m ≈ n^2)
   - Graph size is small (n ≤ 500)
@@ -58,7 +60,7 @@ struct Floyd {
                     if (dist[k][j] == INF)
                         continue;
 
-                    ll nd = dist[i][k] + dist[k][j];
+                    ll nd = max(-INF, dist[i][k] + dist[k][j]);
 
                     if (nd < dist[i][j]) {
                         dist[i][j] = nd;
