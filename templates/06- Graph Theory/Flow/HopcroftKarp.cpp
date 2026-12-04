@@ -159,6 +159,30 @@ struct HopcroftKarp {
         return {left_cover, right_cover};
     }
     
+    // After maximum matching, complement of minimum vertex cover. O(V+E).
+    pair<vector<int>,vector<int>> max_independent_set() {
+        auto [a,b]=min_vertex_cover();
+        vector<bool> A(n),B(m);
+        for(int u:a) A[u]=true;
+        for(int v:b) B[v]=true;
+        a.clear(); b.clear();
+        for(int u=0;u<n;u++) if(!A[u]) a.push_back(u);
+        for(int v=0;v<m;v++) if(!B[v]) b.push_back(v);
+        return {a,b};
+    }
+
+    // For DAG split graph only (n=m, edge u_L->v_R iff original arc u->v).
+    // Returns disjoint paths covering every vertex; call max_matching first. O(n).
+    vector<vector<int>> dag_path_cover() {
+        assert(n==m);
+        vector<vector<int>> paths;
+        for(int u=0;u<n;u++) if(mr[u]==-1) {
+            paths.push_back({});
+            for(int v=u;v!=-1;v=ml[v]) paths.back().push_back(v);
+        }
+        return paths;
+    }
+
     // LEFT vertices that can become unmatched
     vector<bool> left_swappable() {
         vector<bool> vis(n);
@@ -264,8 +288,8 @@ array<int,3> matching_stats() {
 
     return {
         M,
-        accumulate(L.begin(), L.end(), 0LL),
-        accumulate(R.begin(), R.end(), 0LL)
+        (int)count(L.begin(), L.end(), true),
+        (int)count(R.begin(), R.end(), true)
     };
 }
 };
