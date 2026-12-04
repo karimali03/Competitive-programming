@@ -1,124 +1,129 @@
+// Lowercase patterns and text. Build once after inserts, then query many texts.
+// Duplicate patterns use different IDs. Empty patterns match every boundary.
 struct AhoCorasick {
-    static const int ALPHABET_SIZE = 26; // 128 (unsgined char)
+    static const int ALPHABET_SIZE = 26;
     static const int BASE = 'a';
     struct Node {
-        int next[ALPHABET_SIZE]; // Array of child indices
-        int fail;                // Failure link
-        int exit_link;
-        int cnt;
-        vector<int>ids;
-        Node() {
-            fill(begin(next), end(next), 0);
-            cnt = fail = exit_link = 0;
-        }
+        int next[ALPHABET_SIZE]{};
+        int fail = 0, exit_link = 0, cnt = 0;
+        vector<int> ids;
     };
 
-    vector<Node> trie;
+    vector<Node> trie{1};
     vector<int> bfs_order;
-    AhoCorasick() {
-        // trie.reserve(500005); // Max nodes based on constraints
-        trie.emplace_back();
-    }
+    bool built = false;
 
-    // Insert a pattern into the trie
-    void insert(string& s,int id) {
+    // O(|s|), id must index the caller's pattern arrays.
+    void insert(const string &s, int id) {
+        assert(!built && id >= 0);
         int u = 0;
         for (char c : s) {
-            int char_idx = c - BASE;
-            if (trie[u].next[char_idx] == 0) {
-                trie[u].next[char_idx] = trie.size();
-                trie.emplace_back(); 
+            int k = c - BASE;
+            assert(0 <= k && k < ALPHABET_SIZE);
+            if (trie[u].next[k] == 0) {
+                trie[u].next[k] = trie.size();
+                trie.emplace_back();
             }
-            u = trie[u].next[char_idx];
+            u = trie[u].next[k];
         }
         trie[u].ids.push_back(id);
-        trie[u].cnt++;
+        ++trie[u].cnt;
     }
 
-    // Build failure links and DFA transitions via BFS
+    // O(26 * nodes) time and storage, including the completed DFA.
     void build() {
-        queue<int> q;
+        if (built) return;
+        built = true;
         bfs_order = {0};
-        // Level 1 nodes fail to root (0)
-        for (int i = 0; i < ALPHABET_SIZE; i++) {
-            if (trie[0].next[i]) {
-                trie[trie[0].next[i]].fail = 0;
-                q.push(trie[0].next[i]);
-            }
-        }
-
-        while (!q.empty()) {
-            int u = q.front();  q.pop();
-            bfs_order.push_back(u);
-            for (int i = 0; i < ALPHABET_SIZE; i++){
-                int v = trie[u].next[i];
+        for (int v : trie[0].next) if (v) bfs_order.push_back(v);
+        for (size_t i = 1; i < bfs_order.size(); ++i) {
+            int u = bfs_order[i];
+            int p = trie[u].fail;
+            trie[u].exit_link = trie[p].ids.empty() ? trie[p].exit_link : p;
+            trie[u].cnt += trie[p].cnt;
+            for (int c = 0; c < ALPHABET_SIZE; ++c) {
+                int v = trie[u].next[c];
+                int fallback = trie[p].next[c];
                 if (v) {
-                    // Fail link of child is the transition of parent's fail link
-                    trie[v].fail = trie[trie[u].fail].next[i];  
-                    // Set Dictionary Link
-                    if (!trie[trie[v].fail].ids.empty()) {
-                        trie[v].exit_link = trie[v].fail;
-                    } else {
-                        trie[v].exit_link = trie[trie[v].fail].exit_link;
-                    } 
-                    trie[v].cnt += trie[trie[v].exit_link].cnt;
-                    q.push(v);
+                    trie[v].fail = fallback;
+                    bfs_order.push_back(v);
                 } else {
-                    // DFA Optimization: Wire missing edges to the fail state's edges
-                    trie[u].next[i] = trie[trie[u].fail].next[i];
+                    trie[u].next[c] = fallback;
                 }
             }
         }
     }
 
-    // get the count of patterns in the text
-    void search(string& text) {
+    // Total matches across all inserted patterns, counted with overlaps. O(|text|).
+    long long search(const string &text) const {
+        assert(built);
         int u = 0;
-        for(int i = 0 ; i < (int)text.size() ; i++){
-            auto c = text[i];
+        long long total = trie[0].cnt;
+        for (char c : text) {
             u = trie[u].next[c - BASE];
-            // calc val for trie[u]
+            total += trie[u].cnt;
         }
-        int sz = bfs_order.size();
-        for(int i = sz-1 ; i >= 0 ; i--){
-            auto it = bfs_order[i];
-            // propagate val to trie[it].fail
+        return total;
+    }
+
+    // Counts indexed by pattern ID via reverse fail-link propagation.
+    // O(|text| + nodes + inserted patterns + pattern_count) time.
+    vector<long long> occurrence_counts(const string &text, int pattern_count) const {
+        assert(built && pattern_count >= 0);
+        vector<long long> visits(trie.size()), ans(pattern_count);
+        int u = 0;
+        ++visits[0]; // Initial empty boundary.
+        for (char c : text) {
+            u = trie[u].next[c - BASE];
+            ++visits[u];
+        }
+        for (size_t i = bfs_order.size(); i > 1; --i) {
+            int v = bfs_order[i - 1];
+            visits[trie[v].fail] += visits[v];
+        }
+        for (size_t v = 0; v < trie.size(); ++v)
+            for (int id : trie[v].ids) ans[id] += visits[v];
+        return ans;
+    }
+
+    // Append increasing 0-based starting positions to ans[id].
+    // O(|text| + matches). len[id] is the length of the inserted pattern.
+    void search(const string &text, const vi &len, vii &ans) const {
+        assert(built);
+        for (int id : trie[0].ids) ans[id].push_back(0);
+        int u = 0;
+        for (int i = 0; i < (int)text.size(); ++i) {
+            u = trie[u].next[text[i] - BASE];
+            for (int cur = u; cur; cur = trie[cur].exit_link)
+                for (int id : trie[cur].ids) ans[id].push_back(i - len[id] + 1);
+            for (int id : trie[0].ids) ans[id].push_back(i + 1);
         }
     }
 
-    // get the starting indices of all patterns in the text
-    void search(string& text,vi &len,vii &ans) {
-        int u = 0;
-        for(int i = 0 ; i < (int)text.size() ; i++){
-            u = trie[u].next[text[i]-BASE];
-            int cur = u;
-            if(trie[u].ids.empty()) cur = trie[u].exit_link;
-            while(cur){
-                for(auto id : trie[cur].ids){
-                    ans[id].push_back(i - len[id] + 1);
-                }
-                cur = trie[cur].exit_link;
+    vi in, out;
+    vii g;
+    // Euler intervals of the failure-link tree, inclusive. O(nodes) time/space.
+    // A pattern node is an ancestor of exactly the states ending with that pattern.
+    void build_failTree() {
+        assert(built);
+        int n = trie.size();
+        in.assign(n, 0);
+        out.assign(n, 0);
+        g.assign(n, {});
+        for (int v = 1; v < n; ++v) g[trie[v].fail].push_back(v);
+
+        int timer = 0;
+        vector<pair<int, size_t>> stack{{0, 0}};
+        while (!stack.empty()) {
+            auto &[u, next_child] = stack.back();
+            if (next_child == g[u].size()) {
+                out[u] = timer;
+                stack.pop_back();
+            } else {
+                int v = g[u][next_child++];
+                in[v] = ++timer;
+                stack.push_back({v, 0});
             }
         }
     }
-
-    vi in,out;
-    vii g;
-    // Build a tree of fail links for subtree queries
-    // use Fenwick Tree or Segment Tree to quickly query how many patterns are active in the subtree of a node.
-    void build_failTree(){
-        int sz = bfs_order.size();
-        in = out = vi(sz);
-        g = vii(sz);
-        f(i,1,sz) g[trie[i].exit_link].push_back(i); 
-        int timer = -1;
-        function<void(int)> dfs = [&](int x){
-            in[x] = ++timer;
-            for(auto &it : g[x]) dfs(it);
-            out[x] = timer;
-        };
-        dfs(0);
-    }
-
 };
-

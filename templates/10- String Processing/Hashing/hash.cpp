@@ -1,3 +1,4 @@
+// Lowercase polynomial hash. O(n) time and O(1) extra space. Collisions are possible.
 long long compute_hash(string const& s) {
     const int p = 31;
     const int m = 1e9 + 9;
@@ -13,7 +14,9 @@ long long compute_hash(string const& s) {
 // custom hash
 struct HASH{
     size_t operator()(const pair<int,int>&x)const{
-        return ((long long)x.first) ^ ((long long)x.second << 32);
+        size_t a = std::hash<int>{}(x.first);
+        size_t b = std::hash<int>{}(x.second);
+        return a ^ (b + 0x9e3779b9 + (a << 6) + (a >> 2));
     }
 };
 unordered_set<pair<int,int>, HASH> st;

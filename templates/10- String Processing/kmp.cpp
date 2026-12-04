@@ -34,12 +34,13 @@ vi prefix_substr(const string &s){
     for(int len = 1; len <= n; len++)
         cnt[len]++;
 
+    cnt[0] = (long long)n + 1; // Empty prefix matches every boundary.
     return cnt;
 }
 
 
 // aut[state][c] = matched prefix length after adding char c
-// precomputes KMP fallback; state n = full match
+// Lowercase pattern. O(26*n) time/space. State n is a full match.
 vii prefix_function_automaton(const string &s){
     int n = s.size();
     vii aut(n+1, vi(26));

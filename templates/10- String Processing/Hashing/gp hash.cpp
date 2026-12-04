@@ -1,5 +1,9 @@
-using namespace __gnu_pbds;
+// GNU C++17 policy-based hash table. Temporarily restore the header's int type.
+#pragma push_macro("int")
+#undef int
 #include <ext/pb_ds/assoc_container.hpp>
+#pragma pop_macro("int")
+using namespace __gnu_pbds;
 
 // custom hash (instead of default)
 struct CustomHash {
@@ -32,7 +36,7 @@ struct PairHash {
 };
 
 
-int main() {
+void gp_hash_example() {
     // How to use it:
     // gp_hash_table<Key, Value, YourHashStruct>
     

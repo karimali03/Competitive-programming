@@ -19,36 +19,46 @@ long long mod_pow(long long base, long long exp, long long mod) {
     return res;
 }
 
-// Precompute powers and modular inverses
-void INIT() {
-    p_pow1[0] = p_pow2[0] = 1;
-    for (int i = 1; i < MAXN; i++) {
-        p_pow1[i] = p_pow1[i - 1] * P1 % M1;
-        p_pow2[i] = p_pow2[i - 1] * P2 % M2;
-    }
-    for (int i = 0; i < MAXN; i++) {
-        inv_p_pow1[i] = mod_pow(p_pow1[i], M1 - 2, M1);
-        inv_p_pow2[i] = mod_pow(p_pow2[i], M2 - 2, M2);
+// Grow the shared tables once; O(new powers), fixed O(MAXN) storage.
+void ensure_hash_powers(int last) {
+    assert(last < MAXN);
+    static const long long inverse1 = mod_pow(P1, M1 - 2, M1);
+    static const long long inverse2 = mod_pow(P2, M2 - 2, M2);
+    static int ready = 0;
+    p_pow1[0] = p_pow2[0] = inv_p_pow1[0] = inv_p_pow2[0] = 1;
+    while (ready < last) {
+        ++ready;
+        p_pow1[ready] = 1LL * p_pow1[ready - 1] * P1 % M1;
+        p_pow2[ready] = 1LL * p_pow2[ready - 1] * P2 % M2;
+        inv_p_pow1[ready] = inv_p_pow1[ready - 1] * inverse1 % M1;
+        inv_p_pow2[ready] = inv_p_pow2[ready - 1] * inverse2 % M2;
     }
 }
 
-// Double Hashing Struct
+// Optional eager O(MAXN) preprocessing. Constructors grow the tables as needed.
+void INIT() { ensure_hash_powers(MAXN - 1); }
+
+// Lowercase input, at most MAXN characters. Build O(n), query O(1).
 struct DoubleHasher {
     vector<long long> hash1, hash2;
 
     DoubleHasher(const string &s) {
+        assert(s.size() <= (size_t)MAXN);
         int n = s.size();
+        ensure_hash_powers(n - 1);
         hash1.resize(n + 1, 0);
         hash2.resize(n + 1, 0);
 
         for (int i = 0; i < n; i++) {
-            hash1[i + 1] = (hash1[i] + (s[i] - 'a' + 1) * p_pow1[i]) % M1;
-            hash2[i + 1] = (hash2[i] + (s[i] - 'a' + 1) * p_pow2[i]) % M2;
+            hash1[i + 1] = (hash1[i] + 1LL * (s[i] - 'a' + 1) * p_pow1[i]) % M1;
+            hash2[i + 1] = (hash2[i] + 1LL * (s[i] - 'a' + 1) * p_pow2[i]) % M2;
         }
     }
 
-    // Get hash of substring [l..r]
-    pair<long long, long long> get_hash(int l, int r) {
+    // 0-based inclusive; empty intervals hash to {0,0}.
+    pair<long long, long long> get_hash(int l, int r) const {
+        if (l > r) return {0, 0};
+        assert(0 <= l && r < (int)hash1.size() - 1);
         long long h1 = (hash1[r + 1] - hash1[l] + M1) % M1;
         h1 = h1 * inv_p_pow1[l] % M1;
 
