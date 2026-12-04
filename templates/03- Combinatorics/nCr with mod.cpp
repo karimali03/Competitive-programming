@@ -1,3 +1,5 @@
+// Prime MOD, N <= MOD; factorial indices 0..N-1.
+// INIT O(N + log MOD), space O(N); nCr/nPr/catalan O(1); bounded stars/bars O(boxes).
 const int N = 1'000'005;
 const int MOD = 1'000'000'007;
 int fact[N], inv_fact[N];
@@ -16,8 +18,8 @@ void INIT() {
     fact[0] = inv_fact[0] = 1;
     for (int i = 1; i < N; i++) 
         fact[i] = 1LL * i * fact[i - 1] % MOD;
-    for (int i = 1; i < N; i++) 
-        inv_fact[i] = fp(fact[i], MOD - 2);
+    inv_fact[N-1] = fp(fact[N-1], MOD-2);
+    for(int i=N-2;i>=0;i--) inv_fact[i] = 1LL * inv_fact[i+1] * (i+1) % MOD;
 }
 
 int nCr(int n, int k) {
@@ -32,9 +34,7 @@ int nPr(int n, int r) {
 
 int catalan(int n) {
     if (n == 0) return 1;
-    int res = nCr(2 * n, n);
-    res = 1LL * res * fp(n + 1, MOD - 2) % MOD;
-    return res;
+    return (nCr(2*n,n) - nCr(2*n,n+1) + MOD) % MOD;
 }
 
 // 1. Identical balls, distinct boxes, empty allowed
