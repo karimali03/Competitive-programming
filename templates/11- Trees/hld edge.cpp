@@ -9,7 +9,8 @@ struct HLD {
         sz[x] = 1;
         big[x] = -1;
         depth[x] = d;
-        for(auto &[it,_,__] : g[x]){
+        for(const auto &entry : g[x]){
+            int it = entry[0];
             if(it == par[x]) continue;
             par[it] = x;
             init(it,d+1);

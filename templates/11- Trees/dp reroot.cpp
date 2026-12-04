@@ -1,40 +1,54 @@
-void solve(int test_case) {
-    int n,MOD; cin>>n>>MOD;
-    vii g(n);
-    f(i,1,n){
-        int x,y; cin>>x>>y; x--,y--;
-        g[x].push_back(y); g[y].push_back(x);
-    }
-    vi dp(n,1);
+// Counts nonempty connected vertex subsets containing each vertex, modulo mod.
+// 0-based tree, n > 0 and mod > 0. O(n) time/space including DFS stack.
+// down[u] includes u and chooses independently from each child side. Prefix and
+// suffix products exclude a child without division, even for composite moduli.
+vector<long long> connected_subtree_counts(const vii &g,long long mod,int root = 0){
+    assert(!g.empty() && mod > 0);
+    long long one = 1 % mod;
+    auto mul = [&](long long a,long long b) -> long long {
+        return (__int128)a * b % mod;
+    };
+
+    vector<long long> down(g.size(),one), ans(g.size());
     function<void(int,int)> rec = [&](int u,int p){
-        for(auto v : g[u]){
-            if(v == p) continue;
+        for(int v : g[u]) if(v != p){
             rec(v,u);
-            (dp[u]*=(1+dp[v]))%=MOD;
+            down[u] = mul(down[u],1 + down[v]);
         }
     };
-    rec(0,-1);
-    vi ans(n);
-    function<void(int,int)> reroot = [&](int u,int p){
-        ans[u] = dp[u];
+    rec(root,-1);
+
+    function<void(int,int,long long)> reroot = [&](int u,int p,long long parent_ways){
         int sz = g[u].size();
-        vi pre(sz+1,1),suf(sz+2,1);
-        for(int i = 0 ; i < sz ; i++){
-            pre[i+1] = ( pre[i] * (1+dp[g[u][i]]) ) % MOD;
+        vector<long long> pre(sz+1,one);
+        pre[0] = parent_ways;
+        for(int i = 0; i < sz; i++){
+            int v = g[u][i];
+            pre[i+1] = mul(pre[i],v == p ? one : 1 + down[v]);
         }
-        for(int i = sz-1 ; i >= 0 ; i--){
-            suf[i+1] = ( suf[i+2] * (1+dp[g[u][i]]) )%MOD;
-        }
-        for(int i = 0 ; i < sz ; i++){
+        ans[u] = pre.back();
+
+        long long suf = one;
+        for(int i = sz-1; i >= 0; i--){
             int v = g[u][i];
             if(v == p) continue;
-            // make v the root
-            int og = dp[u];
-            dp[u] = ( pre[i] * suf[i+2] ) % MOD;
-            dp[v] = ( dp[v] * (1 + dp[u]) ) % MOD;
-            reroot(v,u);
-            // return u the root
-            dp[u] = og;
+            reroot(v,u,(1 + mul(pre[i],suf)) % mod);
+            suf = mul(suf,1 + down[v]);
         }
     };
+    reroot(root,-1,one);
+    return ans;
+}
+
+// Example input: n mod, then n-1 edges as 1-based pairs.
+void solve(int /*test_case*/){
+    int n;
+    long long mod;
+    cin >> n >> mod;
+    vii g(n);
+    for(int i = 1; i < n; i++){
+        int x,y; cin >> x >> y; --x; --y;
+        g[x].push_back(y); g[y].push_back(x);
+    }
+    for(long long ans : connected_subtree_counts(g,mod)) cout << ans << '\n';
 }

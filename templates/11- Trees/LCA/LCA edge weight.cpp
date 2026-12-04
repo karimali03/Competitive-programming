@@ -15,7 +15,7 @@ struct LCA {
 
     LCA(int _n) : n(_n) {
         LOG = 0;
-        while ((1 << LOG) <= n) LOG++;
+        while ((1LL << LOG) <= n) LOG++;
         LOG++; 
         
         adj.resize(n + 1);

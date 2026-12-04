@@ -1,5 +1,7 @@
+// 0-based tree with labels ch[u] in [0,M). Call INIT() once, then build(root).
+// Path hash is ch[u] + P*ch[next] + ... modulo M, including both endpoints.
+// Collisions are possible. Build O(n log N), query O(log N).
 const int P = 41;
-// safe_primes = {31, 37, 41, 53, 59, 67, 71, 79, 89, 97}; 
 const int M = 1e9 + 9;
 const int MAXN = 1e6 + 5;
 int p_pow[MAXN], inv_p_pow[MAXN];
@@ -17,12 +19,11 @@ long long mod_pow(long long base, long long exp, long long mod) {
 
 // Precompute powers and inverses
 void INIT() {
-    p_pow[0] = 1;
+    p_pow[0] = inv_p_pow[0] = 1;
+    long long inverse = mod_pow(P, M - 2, M);
     for (int i = 1; i < MAXN; i++) {
-        p_pow[i] = p_pow[i - 1] * P % M;
-    }
-    for (int i = 0; i < MAXN; i++) {
-        inv_p_pow[i] = mod_pow(p_pow[i], M - 2, M);
+        p_pow[i] = 1LL * p_pow[i - 1] * P % M;
+        inv_p_pow[i] = inv_p_pow[i - 1] * inverse % M;
     }
 }
 
@@ -47,25 +48,26 @@ void init(int n){
     }
 }
 
-int merge(int a,int b){
-    //
-}
-
 void dfs(int v,int p){
-    for(auto to : adj[v]){
-        if(to == p) continue;
-        lvl[to] = lvl[v] + 1;
-        up[to][0] = v;
-        h1[to][0] = ch[to];
-        h2[to][0] = ch[to];
-        for(int j = 1 ; j < LOG; j++){
-            up[to][j] = up[up[to][j-1]][j-1];
-            h1[to][j] = ( h1[to][j-1] + h1[up[to][j-1]][j-1] * p_pow[(1<<(j-1))]) %M;
-            h2[to][j] = ( h2[to][j-1] * p_pow[(1<<(j-1))] + h2[up[to][j-1]][j-1] ) % M ;
+    vector<pair<int,int>> st = {{v,p}};
+    while (!st.empty()) {
+        auto [u,par] = st.back();
+        st.pop_back();
+        for (int to : adj[u]) {
+            if (to == par) continue;
+            lvl[to] = lvl[u] + 1;
+            up[to][0] = u;
+            h1[to][0] = h2[to][0] = ch[to];
+            for (int j = 1; j < LOG; j++) {
+                int mid = up[to][j - 1], power = p_pow[1 << (j - 1)];
+                up[to][j] = up[mid][j - 1];
+                h1[to][j] = (h1[to][j - 1] + 1LL * h1[mid][j - 1] * power) % M;
+                h2[to][j] = (1LL * h2[to][j - 1] * power + h2[mid][j - 1]) % M;
+            }
+            st.push_back({to,u});
         }
-        dfs(to,v);
     }
-}   
+}
 
 void build(int root = 0){
     lvl[root] = 0;
@@ -73,8 +75,7 @@ void build(int root = 0){
     h1[root][0] = h2[root][0] = 0;
     for (int j = 1; j < LOG; ++j) {
             up[root][j] = root;
-            h1[root][j] = h1[root][j-1];
-            h2[root][j] = h1[root][j-1];
+            h1[root][j] = h2[root][j] = 0;
     }
     dfs(root,-1);
 }
@@ -94,6 +95,8 @@ int lca(int u,int v){
 }
 
 int get_kth(int u,int k){
+     assert(k >= 0);
+     k = min(k,lvl[u]);
      for (int j = LOG - 1; j >= 0; --j)
             if ((k >> j) & 1)  u = up[u][j];
     return u;
@@ -108,22 +111,25 @@ int get(int u,int v){
     int c1 = 0;
     for(int j = LOG-1 ; j >= 0 ; j--){
         if ((dif1 >> j) & 1) {
-                res.first = (res.first +  h1[u][j] * p_pow[c1])%M;
+                res.first = (res.first +  1LL * h1[u][j] * p_pow[c1])%M;
                 u = up[u][j]; c1+=(1<<j);
             }
         if ((dif2 >> j) & 1) {
-                res.second = (res.second * p_pow[(1<<j)] + h2[v][j])%M;
+                res.second = (1LL * res.second * p_pow[(1<<j)] + h2[v][j])%M;
                 v = up[v][j];
         }
     }
   
-    return (res.first + ch[lc] * p_pow[dif1] + res.second *  p_pow[dif1+1] )%M;
+    return (res.first + 1LL * ch[lc] * p_pow[dif1] + 1LL * res.second * p_pow[dif1+1] )%M;
 }
 
 int find_node(int u,int v,int idx,int lc){
     int uc = lvl[u] - lvl[lc];
     int vc = lvl[v] - lvl[lc];
+    if(idx < 0 || idx > uc + vc) return -1;
     if(idx <= uc) return get_kth(u,idx);
     return get_kth(v,vc-(idx-uc));
 }
 
+// Probabilistic palindrome test on the inclusive u -> v vertex sequence.
+bool is_palindrome(int u,int v){ return get(u,v) == get(v,u); }

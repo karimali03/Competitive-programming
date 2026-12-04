@@ -7,8 +7,8 @@ int sz[N] , big[N];
 vector<int>g[N];
 int color[N];
 // Global data structure (e.g., frequency array, max variables)
-int freq[N]{}; 
-ll sum[N]{};
+int freq[N]{}, colors_at_freq[N + 1]{};
+ll sum[N + 1]{};
 int mx = 0;
 // answer
 ll ans[N];
@@ -25,12 +25,18 @@ void pre(int x,int p){
 
 void upd(int x,int d){
     int cl = color[x];
-    if(freq[cl] + d > mx) mx++;
-    else if(freq[cl] == mx && sum[mx] == cl) mx--;
-
-    sum[freq[cl]] -= cl;
-    freq[cl] += d;
-    sum[freq[cl]] += cl;
+    int old = freq[cl], now = old + d;
+    if (old > 0) {
+        --colors_at_freq[old];
+        sum[old] -= cl;
+    }
+    freq[cl] = now;
+    if (now > 0) {
+        ++colors_at_freq[now];
+        sum[now] += cl;
+    }
+    if (now > mx) mx = now;
+    else if (mx > 0 && colors_at_freq[mx] == 0) --mx;
 }
 
 // add or remove the contribution of a subtree rooted at 'x' to the global data structure
@@ -53,13 +59,12 @@ void sack(int x,int p,int keep){
     // answer queries
     ans[x] = sum[mx];
     // remove if required
-    if(!keep){
-        add(x,p,-1);
-        /* * HARD RESET:
-         * Because add(..., -1) destroyed the entire subtree, the cnt array 
-         * is exactly how we found it (empty). We can safely reset our global 
-         * trackers to 0 without recalculating anything.
-         * ex : mx = 0 , mn = 0
-         */
-    } 
+    if(!keep) add(x,p,-1);
+}
+
+// Color IDs are their scores, in [0,N). Initially the frequency state is empty.
+// Computes ans for this root and leaves the frequency state empty for a rebuild.
+void build_sack(int root){
+    pre(root,-1);
+    sack(root,-1,0);
 }
