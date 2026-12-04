@@ -15,7 +15,7 @@ struct PersistentTrie {
     vector<int> root;
 
     PersistentTrie(int n = 0) {
-        tr.reserve((n + 5) * (LOG + 2));
+        tr.reserve((size_t(n) + 5) * (LOG + 2));
 
         // node 0 = null node
         tr.push_back(Node());
@@ -89,7 +89,7 @@ struct PersistentTrie {
             int want = b ^ 1;
 
             if (count_branch(LRoot, RRoot, want) > 0) {
-                ans |= (1 << bit);
+                ans |= (1LL << bit);
 
                 LRoot = tr[LRoot].nxt[want];
                 RRoot = tr[RRoot].nxt[want];
@@ -120,7 +120,7 @@ struct PersistentTrie {
                 RRoot = tr[RRoot].nxt[b];
             }
             else {
-                ans |= (1 << bit);
+                ans |= (1LL << bit);
 
                 b ^= 1;
                 LRoot = tr[LRoot].nxt[b];
@@ -130,4 +130,27 @@ struct PersistentTrie {
 
         return ans;
     }
+    // 0-based k among XOR results on the inclusive range [l, r].
+    // Duplicates count separately. Returns -1 for an invalid k.
+    int kth_xor(int l, int r, int x, int k) {
+        if (k < 0 || l > r || k > r - l) return -1;
+        int L = root[l - 1], R = root[r];
+        int ans = 0;
+        for (int bit = LOG; bit >= 0; --bit) {
+            int b = (x >> bit) & 1;
+            int same = count_branch(L, R, b);
+            if (k >= same) {
+                k -= same;
+                b ^= 1;
+                ans |= (1LL << bit);
+            }
+            L = tr[L].nxt[b];
+            R = tr[R].nxt[b];
+        }
+        return ans;
+    }
+
+    // Recover the selected value. The same nonempty range contract applies.
+    int max_xor_element(int l, int r, int x) { return x ^ max_xor(l, r, x); }
+    int min_xor_element(int l, int r, int x) { return x ^ min_xor(l, r, x); }
 };

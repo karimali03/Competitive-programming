@@ -1,12 +1,13 @@
+// Compact multiset over [0, 2^31). Operations take O(MAX_BITS + 1).
 struct Trie {
     static const int MAX_BITS = 30;
     struct node {
         int nxt[2];
         bool leaf;
-        int cnt;
+        int cnt, distinct;
         node() {
             leaf = false;
-            cnt = 0;
+            cnt = distinct = 0;
             nxt[0] = nxt[1] = -1;
         }
     };
@@ -17,7 +18,10 @@ struct Trie {
     }
 
     void insert(int num){
+        bool fresh = !search(num);
         int cur = 0;
+        child[cur].cnt++;
+        child[cur].distinct += fresh;
         for(int shift = MAX_BITS ; shift >= 0 ; shift--){
             int bit = (num>>shift)&1;
             if(child[cur].nxt[bit] == -1){
@@ -26,27 +30,37 @@ struct Trie {
             }
             cur = child[cur].nxt[bit];
             child[cur].cnt++;
+            child[cur].distinct += fresh;
         }
     }
     
+    // Remove one copy, leaving absent keys unchanged.
     void rm(int num){
+        int copies = count(num);
+        if(copies == 0) return;
+        bool last = copies == 1;
         int cur = 0;
+        child[cur].cnt--;
+        child[cur].distinct -= last;
         for(int shift = MAX_BITS ; shift >= 0; shift--){
             int bit = (num>>shift)&1;
             cur = child[cur].nxt[bit];
             child[cur].cnt--;
+            child[cur].distinct -= last;
         }
     }
    
-    int mex(int xor_val){
+    // Smallest missing value after XOR with xor_val. Multiplicity is ignored.
+    long long mex(int xor_val){
+        if(child[0].distinct == (1LL << (MAX_BITS + 1))) return 1LL << (MAX_BITS + 1);
         int cur = 0;
-        int ret = 0;
+        long long ret = 0;
         for(int i = MAX_BITS ; i >= 0 ; i--){
             if(cur == -1) break;
             int bit = (xor_val >> i)&1;
             bool full = false;
-            int cap = (1LL << i);
-            if(child[cur].nxt[bit] != -1 && child[child[cur].nxt[bit]].cnt == cap) full = true;
+            long long cap = (1LL << i);
+            if(child[cur].nxt[bit] != -1 && child[child[cur].nxt[bit]].distinct == cap) full = true;
             if(full){
                 ret |= (1LL << i);
                 cur = child[cur].nxt[1-bit];
@@ -55,25 +69,34 @@ struct Trie {
         return ret;
     }
 
-    bool search(int num){
+    int count(int num) const {
         int cur = 0;
         for(int shift = MAX_BITS ; shift >= 0 ; shift--){
             int bit = (num>>shift)&1;
-            if(child[cur].nxt[bit] == -1) return false;
+            if(child[cur].nxt[bit] == -1) return 0;
             cur = child[cur].nxt[bit];
         }
-        return true; 
+        return child[cur].cnt;
     }
 
+    bool search(int num) const { return count(num) > 0; }
+
+    bool has(int cur, int bit) const {
+        int to = child[cur].nxt[bit];
+        return to != -1 && child[to].cnt > 0;
+    }
+
+    // Returns the maximum XOR value, or 0 when empty.
     int find_max_xor(int num){
+        if(child[0].cnt == 0) return 0;
         int ret = 0;
         int cur = 0;
         for(int sh = MAX_BITS ; sh >= 0 ; sh--){
             if (cur == -1) break; 
             int bit = (num >> sh)&1;
             
-            if(child[cur].nxt[1-bit] != -1){
-                ret |= (1 << sh);
+            if(has(cur, 1-bit)){
+                ret |= (1LL << sh);
                 cur = child[cur].nxt[1-bit];
             }else{
                 cur = child[cur].nxt[bit];
@@ -83,8 +106,10 @@ struct Trie {
     }
     
     
-    // count (x ^ .. ) < y
-    int calc(int x,int y){
+    // Count active copies with (x ^ key) < y.
+    int calc(int x,long long y){
+        if(y <= 0) return 0;
+        if(y >= (1LL << (MAX_BITS + 1))) return child[0].cnt;
         int cur = 0;
         int res = 0;
         for(int i = MAX_BITS ; i >= 0 && cur != -1; i--){

@@ -52,7 +52,7 @@ struct Trie {
         return words == 0;
     }
 
-    void insert(string &s) {
+    void insert(const string &s) {
         int cur = 0;
         int sz = s.size();
         words++;
@@ -138,7 +138,7 @@ struct Trie {
         return true;
     }
 
-    // Lexicographically smallest common prefix of ALL inserted strings.
+    // Longest common prefix of ALL inserted strings.
     string lcp_all() const {
         if(empty() || child[0].end_cnt > 0) return "";
 

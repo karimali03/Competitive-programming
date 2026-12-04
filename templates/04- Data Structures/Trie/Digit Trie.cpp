@@ -47,7 +47,7 @@ struct Trie {
         return words == 0;
     }
 
-    void insert(string &s) {
+    void insert(const string &s) {
         int cur = 0;
         int sz = s.size();
         words++;
@@ -69,8 +69,9 @@ struct Trie {
     }
 
     // Convenience wrapper for ordinary integers.
-    // NOTE: to_string removes leading zeros.
+    // Ignores negatives. to_string does not preserve leading zeros.
     void insert_num(int num) {
+        if (num < 0) return;
         string s = to_string(num);
         insert(s);
     }

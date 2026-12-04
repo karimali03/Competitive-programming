@@ -5,21 +5,20 @@
 // Assumptions:
 // - Values are non-negative.
 // - Bits used are [MAX_BITS ... 0]. MAX_BITS = 30 supports values <= 2^31 - 1.
-// - rm(num) assumes num currently exists. Use erase(num) if you want a safe remove.
-// - mex(xor_val) should be used with SET semantics (insert each distinct value once),
-//   because subtree fullness is checked using cnt == capacity.
+// - remove(num) assumes num currently exists. erase(num) handles absent keys.
+// - cnt tracks multiplicity. distinct tracks occupied leaves for XOR MEX.
 
 struct Trie {
     static const int MAX_BITS = 30;
 
     struct Node {
         int nxt[2];
-        int cnt;
+        int cnt, distinct;
         bool leaf;
 
         Node() {
             nxt[0] = nxt[1] = -1;
-            cnt = 0;
+            cnt = distinct = 0;
             leaf = false;
         }
     };
@@ -28,7 +27,7 @@ struct Trie {
 
     // n = expected number of inserted values.
     Trie(int n = 0) {
-        nodes.reserve(1 + n * (MAX_BITS + 1));
+        nodes.reserve(1 + size_t(n) * (MAX_BITS + 1));
         nodes.push_back(Node());
     }
 
@@ -52,8 +51,10 @@ struct Trie {
     }
 
     void insert(int value) {
+        bool fresh = !search(value);
         int cur = 0;
         nodes[cur].cnt++;
+        nodes[cur].distinct += fresh;
 
         for (int bit = MAX_BITS; bit >= 0; bit--) {
             int b = (value >> bit) & 1;
@@ -65,6 +66,7 @@ struct Trie {
 
             cur = nodes[cur].nxt[b];
             nodes[cur].cnt++;
+            nodes[cur].distinct += fresh;
         }
 
         nodes[cur].leaf = true;
@@ -72,14 +74,17 @@ struct Trie {
 
     // Assumes value exists.
     void remove(int value) {
+        bool last = count(value) == 1;
         int cur = 0;
         nodes[cur].cnt--;
+        nodes[cur].distinct -= last;
 
         for (int bit = MAX_BITS; bit >= 0; bit--) {
             int b = (value >> bit) & 1;
 
             cur = nodes[cur].nxt[b];
             nodes[cur].cnt--;
+            nodes[cur].distinct -= last;
         }
 
         nodes[cur].leaf = (nodes[cur].cnt > 0);
@@ -114,16 +119,11 @@ struct Trie {
         return true;
     }
 
-    /*
-        MEX after XORing every stored value with xor_value.
-
-        IMPORTANT:
-        Full-subtree checking using cnt is correct only if
-        inserted values are distinct.
-    */
-    int mex(int xor_value) const {
+    // MEX after XORing every stored value with xor_value. Ignores multiplicity.
+    long long mex(int xor_value) const {
+        if (nodes[0].distinct == (1LL << (MAX_BITS + 1))) return 1LL << (MAX_BITS + 1);
         int cur = 0;
-        int result = 0;
+        long long result = 0;
 
         for (int bit = MAX_BITS; bit >= 0 && cur != -1; bit--) {
             int b = (xor_value >> bit) & 1;
@@ -134,7 +134,7 @@ struct Trie {
 
             bool full =
                 preferred != -1 &&
-                nodes[preferred].cnt == subtree_capacity;
+                nodes[preferred].distinct == subtree_capacity;
 
             if (full) {
                 result |= (1LL << bit);
@@ -272,6 +272,7 @@ struct Trie {
             (value ^ v) <= limit
     */
     int count_xor_leq(int value, long long limit) const {
+        if (limit >= (1LL << (MAX_BITS + 1)) - 1) return size();
         return count_xor_less_than(value, limit + 1);
     }
 
@@ -288,7 +289,7 @@ struct Trie {
         if (left > right)
             return 0;
 
-        return count_xor_less_than(value, right + 1)
+        return count_xor_leq(value, right)
              - count_xor_less_than(value, left);
     }
 
@@ -347,7 +348,7 @@ struct Trie {
 1) Node count / memory
    Each inserted value creates at most MAX_BITS + 1 new nodes.
    If q inserts are known:
-       trie.reserve(1 + q * (Trie::MAX_BITS + 1));
+       Trie trie(q);
 
 2) MAX_BITS
    - values < 2^31  -> MAX_BITS = 30
@@ -360,7 +361,7 @@ struct Trie {
    - min XOR: prefer the same bit.
 
 4) XOR inequality
-   calc(x, y) counts:
+   count_xor_less_than(x, y) counts:
        (x ^ a) < y
    This is a bit-DP / trie walk: whenever y has bit 1, taking XOR-bit 0
    makes the prefix strictly smaller, so the whole matching subtree can be added.
@@ -370,18 +371,18 @@ struct Trie {
    Its subtree cnt tells whether the kth answer is there.
 
 6) Deletion
-   rm() only decreases cnt; it does NOT physically delete nodes.
+   remove() only decreases counts; it does NOT physically delete nodes.
    Therefore queries must use cnt > 0 to distinguish active branches from stale nodes.
 
 7) mex(xor_val)
    Classic "MEX under global XOR" trick.
-   A subtree is full iff cnt == number of possible values inside it.
-   This requires SET semantics: duplicates make cnt larger without filling new values.
+   A subtree is full iff distinct == number of possible values inside it.
+   Inserting a duplicate changes multiplicity but leaves distinct unchanged.
 
 8) Useful identity
    If best_xor = num ^ x, then:
        x = num ^ best_xor
-   so find_max_xor_element() / find_min_xor_element() need no second traversal.
+   so max_xor_element() / min_xor_element() need no second traversal.
 
 9) Empty trie
    max/min XOR queries are normally called only when size() > 0.

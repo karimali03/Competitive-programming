@@ -1,67 +1,52 @@
-#include <ext/pb_ds/assoc_container.hpp> 
-#include <ext/pb_ds/tree_policy.hpp> 
-using namespace __gnu_pbds; 
+#pragma push_macro("int")
+#undef int
+#include <ext/pb_ds/assoc_container.hpp>
+#include <ext/pb_ds/tree_policy.hpp>
+#pragma pop_macro("int")
+using namespace __gnu_pbds;
 
-#define ordered_set tree<int, null_type,less<int>, rb_tree_tag,tree_order_statistics_node_update>
-using ordered_multiset = tree<int, null_type, less_equal<int>, rb_tree_tag, tree_order_statistics_node_update>;
+#define ordered_set tree<int, null_type, less<int>, rb_tree_tag, tree_order_statistics_node_update>
 
-
-// find_by_order(k): returns an iterator to the kth element (counting from zero) in the set
-// order_of_key : returns to the number of items that are strictly smaller than our item k
-ordered_set o_set; 
-o_set.insert(2); 
-*(o_set.find_by_order(1)) 
-o_set.order_of_key(5) 
-
-if (o_set.find(2) != o_set.end()) 
-	o_set.erase(o_set.find(2)); 
-	
-	
-	
-	
-	
-	
-#include <ext/pb_ds/assoc_container.hpp> 
-#include <ext/pb_ds/tree_policy.hpp> 
-using namespace __gnu_pbds; 
-typedef tree<pair<int, int>, null_type, less<pair<int, int>>, rb_tree_tag, tree_order_statistics_node_update> pbds;
+// GNU PBDS requires a strict ordering. Use {value, unique ID} for duplicates.
+using pbds = tree<pair<int, long long>, null_type, less<pair<int, long long>>,
+                  rb_tree_tag, tree_order_statistics_node_update>;
 
 struct ordered_multiset {
     pbds t;
-    int timer = 0;
+    long long timer = 0;
 
-    // Insert: Adds element with a unique timestamp
     void insert(int x) {
         t.insert({x, timer++});
     }
 
-    // Erase: Removes ONE instance of x
-    // Uses lower_bound to find the first instance of x
     bool erase(int x) {
         auto it = t.lower_bound({x, -1});
-        if (it != t.end() && it->first == x) {
-            t.erase(it);
-            return true;
-        }
-        return false;
+        if (it == t.end() || it->first != x) return false;
+        t.erase(it);
+        return true;
     }
 
-    // Order of Key: Count of elements STRICTLY less than x
-    int order_of_key(int x) {
+    // Count keys strictly below x.
+    int order_of_key(int x) const {
         return t.order_of_key({x, -1});
     }
 
-    // Find by Order: Value at index k (0-based sorted)
-    // Returns -1 (or any sentinel) if k is out of bounds
-    int find_by_order(int k) {
-        if (k >= (int)t.size()) return -1;
+    // Select the 0-based rank, while allowing -1 as an ordinary key.
+    optional<int> kth(int k) const {
+        if (k < 0 || size_t(k) >= t.size()) return nullopt;
         return t.find_by_order(k)->first;
     }
 
-    // Size
-    int size() { return t.size(); }
-    
-    // Clear
+    // Compatibility wrapper. Prefer kth when -1 is a valid key.
+    int find_by_order(int k) const {
+        return kth(k).value_or(-1);
+    }
+
+    int size() const { return t.size(); }
     void clear() { t.clear(); timer = 0; }
 };
 
+// ordered_set s;
+// s.insert(2);
+// auto it = s.find_by_order(0); // Compare with s.end() before dereferencing.
+// int rank = s.order_of_key(5);

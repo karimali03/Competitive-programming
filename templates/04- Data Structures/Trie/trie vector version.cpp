@@ -14,7 +14,7 @@ struct Trie {
         child.push_back(node());
     }
 
-    void insert(string &s) {
+    void insert(const string &s) {
         int cur = 0;
         int sz = s.size();
         for (char c : s) {
