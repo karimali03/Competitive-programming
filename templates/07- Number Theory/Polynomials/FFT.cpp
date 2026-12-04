@@ -1,10 +1,10 @@
 using cd = complex<double>;
-const double PI = acos(-1);
+const double fft_pi = acos(-1.0);
 
-// recursive
-void fft(vector<cd> & a, bool invert) {
+// Recursive alternative. Input length is zero or a power of two.
+void fft_recursive(vector<cd> & a, bool invert) {
     int n = a.size();
-    if (n == 1)
+    if (n <= 1)
         return;
 
     vector<cd> a0(n / 2), a1(n / 2);
@@ -12,10 +12,10 @@ void fft(vector<cd> & a, bool invert) {
         a0[i] = a[2*i];
         a1[i] = a[2*i+1];
     }
-    fft(a0, invert);
-    fft(a1, invert);
+    fft_recursive(a0, invert);
+    fft_recursive(a1, invert);
 
-    double ang = 2 * PI / n * (invert ? -1 : 1);
+    double ang = 2 * fft_pi / n * (invert ? -1 : 1);
     cd w(1), wn(cos(ang), sin(ang));
     for (int i = 0; 2 * i < n; i++) {
         a[i] = a0[i] + w * a1[i];
@@ -28,7 +28,7 @@ void fft(vector<cd> & a, bool invert) {
     }
 }
 
-// itrative
+// Iterative FFT. Unnormalized positive-angle forward transform.
 
 void fft(vector<cd> & a, bool invert) {
     int n = a.size();
@@ -44,7 +44,7 @@ void fft(vector<cd> & a, bool invert) {
     }
 
     for (int len = 2; len <= n; len <<= 1) {
-        double ang = 2 * PI / len * (invert ? -1 : 1);
+        double ang = 2 * fft_pi / len * (invert ? -1 : 1);
         cd wlen(cos(ang), sin(ang));
         for (int i = 0; i < n; i += len) {
             cd w(1);
@@ -63,7 +63,10 @@ void fft(vector<cd> & a, bool invert) {
     }
 }
 
+// O(N log N) time, O(N) space. Returns the padded convolution (trailing zeroes).
+// Floating precision limits apply; the rounded output must fit in int.
 vi multiply(vi const& a, vi const& b) {
+    if (a.empty() || b.empty()) return {};
     vector<cd> fa(a.begin(), a.end()), fb(b.begin(), b.end());
     int n = 1;
     while (n < a.size() + b.size()) 

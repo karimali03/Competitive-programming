@@ -1,20 +1,20 @@
 using int128 = __int128_t;
 
-// Helper function to print 128-bit integers
+// Print signed 128-bit integers, including the smallest signed value.
 std::ostream& operator<<(std::ostream& os, int128 val) {
-    if (val == 0) return os << "0";
-    std::string s = "";
     bool neg = val < 0;
-    if (neg) val = -val;
-    while (val > 0) {
-        s += (val % 10) + '0';
-        val /= 10;
-    }
+    __uint128_t mag = neg ? 0 - (__uint128_t)val : val;
+    string s;
+    do {
+        s += char('0' + mag % 10);
+        mag /= 10;
+    } while (mag);
     if (neg) s += '-';
-    std::reverse(s.begin(), s.end());
+    reverse(s.begin(), s.end());
     return os << s;
 }
 
+// Nonnegative gcd of a,b >= 0, with a*x+b*y=g.
 long long extendedGcd(long long a, long long b, long long &x, long long &y) {
     if (a == 0) {
         x = 0;
@@ -22,44 +22,39 @@ long long extendedGcd(long long a, long long b, long long &x, long long &y) {
         return b;
     }
     long long x1, y1;
-    long long gcd = extendedGcd(b % a, a, x1, y1);
+    long long g = extendedGcd(b % a, a, x1, y1);
     x = y1 - (b / a) * x1;
     y = x1;
-    return gcd;
+    return g;
 }
 
-std::pair<long long, long long> crt(const std::vector<long long>& a, const std::vector<long long>& m) {
-    if (a.empty() || m.empty()) {
-        return {0, 1};
+// For positive long long moduli, return the canonical residue and its period.
+// Empty system -> {0,1}; incompatible merge -> {-1,-1}; overflow -> {-1,0}.
+// Stops at the first failed merge. O(k log(max modulus)) time, O(log(max modulus)) stack.
+pair<int128, int128> crt128(const vector<long long>& a, const vector<long long>& m) {
+    assert(a.size() == m.size());
+    int128 residue = 0, period = 1;
+    for (size_t i = 0; i < a.size(); ++i) {
+        assert(m[i] > 0);
+        long long x, y;
+        long long g = extendedGcd(period % m[i], m[i], x, y);
+        // Reduce the difference first to keep the next product in signed 128 bits.
+        long long diff = ((int128)a[i] - residue % m[i]) % m[i];
+        if (diff % g) return {-1, -1};
+
+        long long step = m[i] / g;
+        if (period > numeric_limits<int128>::max() / step) return {-1, 0};
+        long long k = (int128)(diff / g) * x % step;
+        if (k < 0) k += step;
+        residue += (int128)k * period;
+        period *= step;
     }
-
-    int128 current_a = a[0];
-    int128 current_m = m[0];
-
-    for (size_t i = 1; i < a.size(); ++i) {
-        int128 next_a = a[i];
-        int128 next_m = m[i];
-        
-        // These two variables were missing their declaration.
-        long long x, y; 
-        long long g = extendedGcd(current_m, next_m, x, y);
-
-        int128 diff = next_a - current_a;
-        
-        if (diff % g != 0) {
-            return {-1, -1};
-        }
-
-        int128 new_m = (current_m / g) * next_m;
-        // The x from extendedGcd is the modular inverse we need.
-        int128 k = diff / g * x; 
-        
-        current_a = current_a + k * current_m;
-        
-        current_m = new_m;
-        current_a = (current_a % current_m + current_m) % current_m;
-    }
-
-    return {(long long)current_a, (long long)current_m};
+    return {residue, period};
 }
 
+// Compatibility wrapper for callers requiring a long long period.
+pair<long long, long long> crt(const vector<long long>& a, const vector<long long>& m) {
+    auto [residue, period] = crt128(a, m);
+    if (period > LLONG_MAX) return {-1, 0};
+    return {residue, period};
+}

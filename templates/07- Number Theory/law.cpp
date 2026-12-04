@@ -1,8 +1,10 @@
-/* 
-   n^k = 10^frac * 10^int -> ( 0 <= frac < 1) 
-   k * log(n) = int + frac 
-   ==========================
-    1-  min(a,b) <= gcd(a,b) <= max(a,b) 
-    2- max number of distinct numbers we need to get gcd = 1 is log(max number)
-    3- 
+/*
+For n > 0, k >= 0, k*log10(n) = integer part + fraction.
+Ignoring floating error near powers of ten, n^k has integer part + 1 digits,
+and its leading digit is floor(10^fraction).
+
+For positive a,b, gcd(a,b) <= min(a,b).
+If adding an element strictly reduces a running gcd, it at least halves it.
+There are O(log(max element)) distinct running gcds, and the gcd reaches 1
+exactly when all elements seen have no common prime factor.
 */

@@ -1,34 +1,42 @@
-// Function to find the Extended GCD of a and b
-// It also finds coefficients x and y such that: ax + by = gcd(a, b)
+// Extended gcd in O(log max(|a|,|b|)) time and stack space.
+// Returns a nonnegative gcd; the outputs must fit in long long.
 long long extendedGcd(long long a, long long b, long long &x, long long &y) {
-    // Base case
     if (a == 0) {
         x = 0;
-        y = 1;
-        return b;
+        y = b < 0 ? -1 : 1;
+        return (__int128_t)b * y;
     }
-
-    long long x1, y1; // To store results of the recursive call
-    long long gcd = extendedGcd(b % a, a, x1, y1);
-
-    // Update x and y using results of the recursive call
-    x = y1 - (b / a) * x1;
+    long long x1, y1;
+    __int128_t wa = a, wb = b;
+    long long g = extendedGcd(wb % wa, a, x1, y1);
+    x = y1 - (wb / wa) * x1;
     y = x1;
-
-    return gcd;
+    return g;
 }
 
-// Function to find the modular inverse of a modulo m
+// Return x in [0,m) with a*x == 1 (mod m), or -1 if gcd(a,m) != 1.
+// Requires m > 0. The modulus can be composite; for m=1 returns 0.
 long long modInverse(long long a, long long m) {
+    assert(m > 0);
+    a %= m;
+    if (a < 0) a += m;
+    long long x, y;
+    if (extendedGcd(a, m, x, y) != 1) return -1;
+    x %= m;
+    return x < 0 ? x + m : x;
+}
+
+// Solve a*x == b (mod m). Return {least nonnegative x, period}, or {-1,-1}.
+// All solutions differ by multiples of m/gcd(a,m).
+pair<long long, long long> solveCongruence(long long a, long long b, long long m) {
+    assert(m > 0);
+    a %= m;
+    if (a < 0) a += m;
     long long x, y;
     long long g = extendedGcd(a, m, x, y);
-
-    // The inverse doesn't exist if a and m are not relatively prime
-    if (g != 1) {
-        return -1;
-    }
-
-    // The modular inverse is x, but we want the smallest positive value
-    // (x % m + m) % m handles both positive and negative x
-    return (x % m + m) % m;
+    if (b % g) return {-1, -1};
+    long long period = m / g;
+    long long answer = (__int128_t)x * (b / g) % period;
+    if (answer < 0) answer += period;
+    return {answer, period};
 }

@@ -1,10 +1,6 @@
 // Convolution modulo 1e9+7 using CRT over 3 NTT primes.
-// Works for vectors of ints/ll (values can already be mod 1e9+7).
-// Complexity: O(n log n).
-
-#include <bits/stdc++.h>
-using namespace std;
-
+// Signed long long inputs are normalized mod 1e9+7. Max transform length: 2^21.
+// Complexity: O(N log N) time, O(N) space.
 
 using i128 = __int128_t;
 
@@ -33,6 +29,7 @@ struct NTTMod {
 
     void ntt(vector<ll>& a, bool invert) const {
         int n = (int)a.size();
+        assert(n > 0 && (n & (n - 1)) == 0 && (mod - 1) % n == 0);
         for (int i = 1, j = 0; i < n; i++) {
             int bit = n >> 1;
             for (; j & bit; bit >>= 1) j ^= bit;
@@ -122,9 +119,14 @@ vector<ll> convolution_mod_1e9p7(const vector<ll>& A, const vector<ll>& B) {
 
     NTTMod n1(m1, g1), n2(m2, g2), n3(m3, g3);
 
-    auto c1 = n1.convolution(A, B);
-    auto c2 = n2.convolution(A, B);
-    auto c3 = n3.convolution(A, B);
+    assert(A.size() + B.size() - 1 <= (1 << 21));
+    // The CRT product exceeds the largest exact coefficient after normalization.
+    vector<ll> a(A), b(B);
+    for (ll& x : a) x = (x % MOD + MOD) % MOD;
+    for (ll& x : b) x = (x % MOD + MOD) % MOD;
+    auto c1 = n1.convolution(a, b);
+    auto c2 = n2.convolution(a, b);
+    auto c3 = n3.convolution(a, b);
 
     // Precompute inverses for CRT
     ll inv_m1_mod_m2 = modinv(m1 % m2, m2);
