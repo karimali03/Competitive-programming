@@ -1,3 +1,6 @@
+// Build/space O(n); path decomposition O(log n), segment-tree path operation O(log^2 n).
+// Inclusive flattened intervals, 0-based. Consume uSide in order right-to-left,
+// then vSide in reverse segment order left-to-right. Recursive DFS needs stack space.
 struct HLD {
     
     vi big,sz,depth,head,in,par;
@@ -28,12 +31,13 @@ struct HLD {
         }
     }
 
-    HLD(int n,vii &g):g(g){
+    HLD(int n,vii &g,int root = 0):g(g){
         big = sz = depth = in = par = head = vi(n);
-        init(0,0);
-        head[0] = 0;
+        par[root] = root;
+        init(root,0);
+        head[root] = root;
         int timer = -1;
-        flatten(0,timer);
+        flatten(root,timer);
     };
     
     
@@ -80,4 +84,14 @@ struct HLD {
     }
     
     
+    // O(1), inclusive vertex subtree interval.
+    pair<int,int> subtree(int u) { return {in[u],in[u]+sz[u]-1}; }
+    // O(log n), no separate lifting table needed.
+    int lca(int u,int v) {
+        while(head[u]!=head[v]) {
+            if(depth[head[u]] < depth[head[v]]) swap(u,v);
+            u=par[head[u]];
+        }
+        return depth[u]<depth[v] ? u:v;
+    }
 };
