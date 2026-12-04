@@ -1,3 +1,5 @@
+// Build/space O(n), range add/multiply/assign and sum O(log n).
+// 0-based inclusive intervals; values/updates in [0,MOD).
 
 const int MOD = 1e9 + 7;
 struct SegmentTree {
@@ -30,8 +32,8 @@ struct SegmentTree {
         
 
         // Sum_new = Sum_old * Mul + Add * Length
-        int term1 = (tree[v].val * lazy[v].mul) % MOD;
-        int term2 = (lazy[v].add * len) % MOD;
+        int term1 = (1LL * tree[v].val * lazy[v].mul) % MOD;
+        int term2 = (1LL * lazy[v].add * len) % MOD;
         tree[v].val = (term1 + term2) % MOD;
 
         // 2. Push to children
@@ -44,12 +46,12 @@ struct SegmentTree {
             // New_Add = Old_Add * Parent_Mul + Parent_Add
             
             // Left Child
-            lazy[left].mul = (lazy[left].mul * lazy[v].mul) % MOD;
-            lazy[left].add = (lazy[left].add * lazy[v].mul + lazy[v].add) % MOD;
+            lazy[left].mul = (1LL * lazy[left].mul * lazy[v].mul) % MOD;
+            lazy[left].add = (1LL * lazy[left].add * lazy[v].mul + lazy[v].add) % MOD;
 
             // Right Child
-            lazy[right].mul = (lazy[right].mul * lazy[v].mul) % MOD;
-            lazy[right].add = (lazy[right].add * lazy[v].mul + lazy[v].add) % MOD;
+            lazy[right].mul = (1LL * lazy[right].mul * lazy[v].mul) % MOD;
+            lazy[right].add = (1LL * lazy[right].add * lazy[v].mul + lazy[v].add) % MOD;
         }
 
         
@@ -82,8 +84,8 @@ struct SegmentTree {
         if (l == tl && r == tr) {
             // Compose updates onto current lazy
             // Same logic as push: L.m = L.m * M_new, L.a = L.a * M_new + A_new
-            lazy[v].mul = (lazy[v].mul * mul_val) % MOD;
-            lazy[v].add = (lazy[v].add * mul_val + add_val) % MOD;
+            lazy[v].mul = (1LL * lazy[v].mul * mul_val) % MOD;
+            lazy[v].add = (1LL * lazy[v].add * mul_val + add_val) % MOD;
 
             // YOUR STYLE: Call push immediately to fix tree[v].val
             push(v, tl, tr);
@@ -105,6 +107,10 @@ struct SegmentTree {
     // To multiply by X: Multiply by X, Add 0
     void range_mul(int l, int r, int val) {
         _update(0, 0, n - 1, l, r, val, 0);
+    }
+
+    void range_assign(int l,int r,int val) {
+        _update(0,0,n-1,l,r,0,val);
     }
 
     int query(int v, int tl, int tr, int l, int r) {
