@@ -13,12 +13,12 @@ struct LiChaoTree {
 
     LiChaoTree(vector<long long> points = {}) { init(std::move(points)); }
 
-    // O(n log n) preprocessing, O(d) space for d distinct coordinates.
+    // O(n log n) preprocessing. The tree retains O(d) space for d distinct coordinates.
     void init(vector<long long> points) {
         sort(all(points));
-        points.erase(unique(all(points)), points.end());
-        xs = std::move(points);
-        tree.assign(4 * xs.size(), nullopt);
+        auto last = unique(all(points));
+        xs = vector<long long>(points.begin(), last);
+        tree = vector<optional<Line>>(4 * xs.size());
     }
 
     void add(Line line, int u, int l, int r) {

@@ -167,6 +167,18 @@ void masks() {
         CHECK(got == want);
         multi_sos_dp::digit_sos_transform(got,base,supersets,true);
         CHECK(got == v);
+
+        long long modulus = seed % 2 ? 7 : LLONG_MAX;
+        auto reduce = [=](long long x) {
+            x %= modulus;
+            return x < 0 ? x + modulus : x;
+        };
+        transform(all(v), got.begin(), reduce);
+        transform(all(want), want.begin(), reduce);
+        multi_sos_dp::digit_sos_transform(got,base,supersets,false,modulus);
+        CHECK(got == want);
+        multi_sos_dp::digit_sos_transform(got,base,supersets,true,modulus);
+        CHECK(equal(all(got), v.begin(), [&](long long a, long long b) { return a == reduce(b); }));
     }
 
     int bits = rnd(0, 6);
@@ -388,6 +400,18 @@ void large_cases() {
     CHECK(table.front() == multi_sos_dp::MX);
     multi_sos_dp::Inverse_SOS_supersets(table);
     CHECK(all_of(all(table), [](long long x) { return x == 1; }));
+
+    fill(all(table), 0);
+    table[0] = table[1] = 6;
+    const auto original = table;
+    multi_sos_dp::SOS_subsets(table, 7);
+    CHECK(table[1] == 5);
+    multi_sos_dp::Inverse_SOS_subsets(table, 7);
+    CHECK(table == original);
+    multi_sos_dp::SOS_supersets(table, 7);
+    CHECK(table[0] == 5);
+    multi_sos_dp::Inverse_SOS_supersets(table, 7);
+    CHECK(table == original);
 
     auto dp = bounded_dp::bounded_knapsack(200000,{{1,2,100000},{2,3,100000}});
     CHECK(dp[200000] == 350000);

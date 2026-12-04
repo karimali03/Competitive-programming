@@ -58,6 +58,10 @@ Baseline is `481b989`. To reproduce a baseline result, take the stated template 
 - In the quadratic product, `limit+1` overflowed for an uncapped degree argument equal to LLMAX, even for two scalars. The degree is now capped before adding 1.
 - The original notes included a reversed GCD inequality and unqualified Fermat exponent reduction. For positive inputs, `gcd(a,b) <= min(a,b)`. For (p=5), reducing the exponent of `5^4` modulo 4 yields 0 and incorrectly treats the result as 1 modulo 5.
 
+## Independent review regression
+
+With the integer macro enabled and `mod = 4000000000LL`, candidate `5dc2eea` overflowed on `mul({mod-1}, {mod-1}, 0)`. The expected AND convolution is `{1}`. The fixed runner covers that input, AND and OR at `LLONG_MAX`, and XOR under the prime `2^61−1`. A separate direct convolution probe passed 15,002 checks under Clang ASan/UBSan across nearby composite moduli, that prime, and modulus 1 for AND and OR.
+
 ## Executed checks
 
 GNU C++17 optimized and Clang C++17 ASan+UBSan each ran 14 groups × 3,000 cases with seed 11,336,711, plus the boundary cases, full sieve builds, and dense transforms. GNU C++17 also syntax-checked all 30 snippets with the integer macro disabled. Leak detection is disabled for the sandbox. The suites are reproducible using the [runner](07-number-theory.py).

@@ -26,9 +26,11 @@ The pointer trie allocated children with `new` and lacked a destructor. This lea
 ## Executed checks
 
 - GNU C++17 syntax checks accepted all 14 sources under the repository preamble in both ordinary and widened integer modes, for 28 successful checks.
-- The differential runner below compiles and runs the same 3,000 seeds in optimized GNU C++17 ordinary and widened builds and a widened Clang build with ASan and UBSan. Each build passed all 3,000 seeds and 8,995,565 assertions.
+- The differential runner below compiles and runs the same 3,000 seeds in optimized GNU C++17 ordinary and widened builds and a widened Clang build with ASan and UBSan. Each build passed all 3,000 seeds and 8,995,571 assertions after the review fixes.
+- Candidate `5dc2eea` overflowed the stack on destruction after inserting a 200,000-character word under ASan. Autocomplete and teardown now use explicit stacks. The corrected suite tests lookup, autocomplete, move assignment and scope exit on a long key. An independent probe used a 400,000-character key.
+- Candidate `5dc2eea` kept 200,000 coordinate slots after deduplicating 200,000 copies of one value. Both coordinate compression and Li Chao now retain storage proportional to distinct coordinates. The large fixture also reinitializes a Li Chao tree containing 200,000 distinct coordinates.
 - Large cases covered 200,000 query coordinates and lines with known maximizing IDs, and 200,000 persistent XOR prefixes. Signed 64-bit line values and coordinates at both extremes were checked with wide products. Witness checks include the chosen XOR original key, PBDS rank, autocomplete ordering and owning line ID.
-- Dense trie inputs used their documented alphabets. Random persistence queries used roots along a prefix timeline. The test also checked that inserting forks preserved the old counts. Deep pointer recursion, worst-case rope timings, and a fully saturated 31-bit XOR universe were reviewed by reasoning or left outside the tested capacity. LeakSanitizer was disabled under ptrace.
+- Dense trie inputs used their documented alphabets. Random persistence queries used roots along a prefix timeline. The test also checked that inserting forks preserved the old counts. Worst-case rope timings and a fully saturated 31-bit XOR universe remain outside the tested capacity. LeakSanitizer was disabled under ptrace.
 
 ```sh
 bash 'Stress Testing/audit/04-run.sh'

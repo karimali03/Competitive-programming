@@ -6,7 +6,7 @@ Use these snippets with the contest preamble. Copy one implementation at a time 
 |---|---|---|---|---|
 | Point add, range sum, first prefix reaching a rank | `BIT/BIT.cpp` | O(n) both | O(log n) | 1-based. `kth(k)` requires nonnegative entries and returns `n+1` if the rank exceeds the total. |
 | Range add, point lookup | `BIT/range.cpp` | O(n) both | O(log n) | 1-based difference array. |
-| Range add and range sum | `BIT/Range Add and Sum.cpp` | O(n) both | O(log n) | 1-based, initially zero. Keep weighted differences and results in signed 64-bit range. |
+| Range add and range sum | `BIT/Range Add and Sum.cpp` | O(n) both | O(log n) | 1-based, initially zero. Updates and query results use `long long`. Two signed 128-bit arrays handle endpoint and prefix arithmetic. |
 | Sum of smallest or largest k elements | `BIT/Ordered Sum.cpp` | O(n) both | O(log n) | Supply sorted compressed values. Insert and erase by 1-based rank. Maintain nonnegative frequencies. k is clamped to the current size. |
 | Undo a sequence of point additions | `BIT/rollback BIT.cpp` | O(n) build, O(n + history) space | O(log n) add/sum and per reverted add | 1-based. Snapshot tokens are positions on the current history stack. |
 | Static min/max or its index | `Binary Lifting/Sparse Table.cpp`, `Sparse Table2.cpp` | O(n log n) build and storage, with fixed capacity for variant 2 | O(1) | Value table is 0-based. Index table is 1-based, takes a caller-provided global `a[]`, and chooses the leftmost maximum. |

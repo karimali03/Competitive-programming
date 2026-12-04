@@ -7,6 +7,15 @@ if (( $# < 4 || $# > 6 )) || [[ ! ${5:-0} =~ ^(0|[1-9][0-9]*)$ || ! ${6:-1} =~ ^
     exit 2
 fi
 
+count=${5:-0}
+seed=${6:-1}
+max_seed=9223372036854775807
+if [[ $((count)) != "$count" || $((seed)) != "$seed" ]] ||
+    (( count < 0 || seed < 0 || (count > 0 && count - 1 > max_seed - seed) )); then
+    echo 'Count and seed range must fit signed 64-bit arithmetic.' >&2
+    exit 2
+fi
+
 work=$(mktemp -d "${TMPDIR:-/tmp}/cp-stress.XXXXXX")
 work=$(cd -- "$work" && pwd)
 keep_failure=0
@@ -25,9 +34,7 @@ trap cleanup EXIT
 "${CXX:-g++}" -std=gnu++17 -O2 "$4.cpp" -o "$work/chk"
 cd -- "$work"
 
-count=${5:-0}
-seed=${6:-1}
-for ((i=0; count == 0 || i < count; ++i, ++seed)); do
+for ((i=0; count == 0 || i < count; ++i)); do
     keep_failure=1
     : > "$work/out.txt"
     : > "$work/ans.txt"
@@ -51,4 +58,12 @@ for ((i=0; count == 0 || i < count; ++i, ++seed)); do
 
     keep_failure=0
     echo "AC $seed"
+    if (( count && i == count - 1 )); then
+        break
+    fi
+    if (( seed == max_seed )); then
+        echo 'Exhausted the signed 64-bit seed range.' >&2
+        exit 2
+    fi
+    ((++seed))
 done

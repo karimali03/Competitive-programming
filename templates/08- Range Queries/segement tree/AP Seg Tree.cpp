@@ -1,11 +1,15 @@
 // 0-based inclusive arithmetic-progression addition and range sum.
 // Build/space O(n), update/query O(log n). update(l,r,a,d) adds a + (i-l)*d;
 // update(l,r) adds 1,2,... Tags are relative to the left edge of each node.
-// Tags, tag translations and stored sums must fit int (long long in the preamble).
-// Helper: Calculate Sum of AP Series
+// Tags, tag translations, stored sums and returned sums must fit int.
+// Calculate the AP contribution before adding it to the stored sum.
 // Sum = n/2 * (2*a + (n-1)*d)
-int get_ap_sum(int a, int d, int n) {
+__int128 wide_ap_sum(int a, int d, int n) {
     return (__int128)n * a + (__int128)n * (n - 1) / 2 * d;
+}
+
+int get_ap_sum(int a, int d, int n) {
+    return wide_ap_sum(a, d, n);
 }
 
 struct SegmentTree {
@@ -36,7 +40,7 @@ struct SegmentTree {
 
         int len = tr - tl + 1;
         
-        tree[v].val += get_ap_sum(lazy[v].a, lazy[v].d, len);
+        tree[v].val += wide_ap_sum(lazy[v].a, lazy[v].d, len);
 
         // 2. Push to children (if not leaf)
         if (tl != tr) {
@@ -101,15 +105,19 @@ struct SegmentTree {
         update(l, r, 1, 1);
     }
 
-    int query(int v, int tl, int tr, int l, int r) {
+    __int128 query_wide(int v, int tl, int tr, int l, int r) {
         push(v, tl, tr);
         
         if (l > r) return 0;
         if (l == tl && r == tr) return tree[v].val;
         
         int tm = (tl + tr) / 2;
-        return query(v * 2 + 1, tl, tm, l, min(r, tm)) +
-               query(v * 2 + 2, tm + 1, tr, max(l, tm + 1), r);
+        return query_wide(v * 2 + 1, tl, tm, l, min(r, tm)) +
+               query_wide(v * 2 + 2, tm + 1, tr, max(l, tm + 1), r);
+    }
+
+    int query(int v, int tl, int tr, int l, int r) {
+        return query_wide(v, tl, tr, l, r);
     }
     
     int query(int l, int r) {

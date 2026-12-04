@@ -31,11 +31,11 @@
 - `DAG` now returns a forward traversal and reports cyclic input with an empty vector. The legacy DFS helper is still present for manual topological traversal of DAGs.
 - `knapsack_trick` returns exact index-subset counts. Binary bundles worked for feasibility, where several ways to choose or group identical weights are equivalent. Call `knapsack_remove_one` and `knapsack_add_one` around removal queries.
 - `2d.cpp` uses a `long long` table in both integer modes and exposes `INF=LLONG_MAX`.
-- `sos b-base.cpp` no longer needs user-supplied `add` and `sub` for ordinary arithmetic. For modular arithmetic, normalize after each update or use a suitable modular value type in the binary transform.
+- For decimal SOS with modular arithmetic, pass the modulus explicitly to the transform and inverse, as in `SOS_subsets(dp, 7)` and `Inverse_SOS_subsets(dp, 7)`. The original code called global `add` and `sub` helpers. The review regression starts with `dp[0] = dp[1] = 6` under modulus 7. A plain sum gives 12, while the modular sum gives 5. The one-argument wrappers perform ordinary arithmetic.
 
 ## Runs
 
-Each of the three builds completed seeds 1–3000 and 648,736 checks. The baseline reproducer confirmed five compile failures and 17 runtime cases, including eight instrumented failures.
+Each of the three builds completed seeds 1–3000 and 660,740 checks after the modular SOS fix. The baseline reproducer confirmed five compile failures and 17 runtime cases, including eight instrumented failures.
 
 The automated stress suite uses `Stress Testing/lib/various` and `lib/bitwise`. It also uses cubic interval oracles, direct search over decimal ranges, complete small permutations and DAG paths, and direct componentwise aggregation for small nonbinary alphabets.
 

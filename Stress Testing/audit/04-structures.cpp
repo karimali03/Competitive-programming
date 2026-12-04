@@ -382,6 +382,23 @@ void large_tests() {
         auto line = t.best_line(i);
         CHECK(line && line->id == i && line->at(i) == 1LL*i*i);
     }
+    t.init(vector<long long>(n, 42));
+    CHECK(t.xs.size() == 1 && t.xs.capacity() < 16);
+    CHECK(t.tree.size() == 4 && t.tree.capacity() < 32 && !t.query(42));
+    compress ranks(vector<int>(n, 42));
+    CHECK(ranks.org.size() == 1 && ranks.org.capacity() < 16 && ranks.idx(42) == 0);
+
+    string word(n, 'a');
+    pointer_words::Trie dictionary;
+    dictionary.insert(word);
+    vector<string> matches;
+    dictionary.auto_complete("a", matches);
+    CHECK(matches == vector<string>{word});
+    auto moved = std::move(dictionary);
+    CHECK(moved.word_exist(word));
+    moved = pointer_words::Trie();
+    CHECK(!moved.prefix_exist("a"));
+    dictionary.insert(word);
 
     PersistentTrie binary(n);
     for (int i = 1; i <= n; ++i) binary.add(i,i);

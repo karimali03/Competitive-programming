@@ -6,7 +6,7 @@ struct compress {
         sort(all(v));
         v.erase(unique(all(v)), v.end());
         for(int i = 0 ;i < (int)v.size() ; i++) mp[v[i]] = i;
-        org = std::move(v);
+        org.assign(v.begin(), v.end());
         sz = org.size();
     }
     // Exact index, or -1 if val was absent at construction.

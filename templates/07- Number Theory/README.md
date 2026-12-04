@@ -22,7 +22,7 @@ Copy snippets with the [contest preamble](<../01- Notes/main.cpp>). Alternatives
 | Modular convolution | [NTT.cpp](<Polynomials/NTT.cpp>), [NTTCRT.cpp](<Polynomials/NTTCRT.cpp>) | O(N log N), O(N) | Exact modulo 998244353 for N ≤ 2²³ with normalized inputs. Exact modulo 10⁹+7 for N ≤ 2²¹ with signed inputs. |
 | Alternative modular convolution | [FFTMOD.cpp](<Polynomials/FFTMOD.cpp>), [FFTmodeBigSize.cpp](<Polynomials/FFTmodeBigSize.cpp>) | O(N log N), O(N) | Split-coefficient FFT uses residues in [0,M) and is subject to rounding. The exact split NTT uses 998244353. Prefer the simpler NTT when it fits. |
 | Polynomial power | [pow.cpp](<Polynomials/pow.cpp>) | O(C log(e+1)) binary power with convolution cost C, O(N log N + N log(e+1)) for one full transform pair | Copy with `NTT.cpp`. Exponent zero gives `{1}`. A degree limit retains a low-degree prefix. |
-| AND, OR, XOR convolution | [FWHT.cpp](<Polynomials/FWHT.cpp>) | O(N log N), O(N) | Equal power-of-two mask arrays of normalized residues. Supply `mod`. Only XOR needs division by N. |
+| AND, OR, XOR convolution | [FWHT.cpp](<Polynomials/FWHT.cpp>) | O(N log N), O(N) | Equal power-of-two mask arrays of normalized residues. Supply a positive `mod` that fits the active `int`. XOR requires a prime modulus with invertible N. |
 | Wildcard string matching | [complex packing](<Polynomials/String matching with Wild Cards.cpp>), [indicator variant](<Polynomials/Exact match but multiplied with the number of chars.cpp>) | O(N log N) complex packing or O(26 N log N) indicators, O(N) space | Lowercase text, lowercase or `*` pattern. Return every full zero-based alignment. Both use floating transforms. |
 
 ## Problem-solving patterns

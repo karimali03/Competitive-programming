@@ -16,16 +16,45 @@ struct Trie {
 
         void collect(vector<string>& res, string& prefix) {
             if (isLeaf) res.push_back(prefix);
-            for (int i = 0; i < 26; ++i) {
-                if (!child[i]) continue;
+            vector<pair<Trie*, int>> path{{this, 0}};
+            while (!path.empty()) {
+                auto &[node, next] = path.back();
+                if (next == 26) {
+                    path.pop_back();
+                    if (!path.empty()) prefix.pop_back();
+                    continue;
+                }
+                int i = next++;
+                auto *descendant = node->child[i].get();
+                if (!descendant) continue;
                 prefix.push_back(char(base + i));
-                child[i]->collect(res, prefix);
-                prefix.pop_back();
+                if (descendant->isLeaf) res.push_back(prefix);
+                path.push_back({descendant, 0});
             }
         }
 
     public:
         Trie(char baseChar = 'a') : isLeaf(false), base(baseChar) {}
+        Trie(Trie&&) noexcept = default;
+
+        Trie& operator=(Trie&& other) noexcept {
+            Trie old(std::move(other));
+            swap(child, old.child);
+            swap(isLeaf, old.isLeaf);
+            swap(base, old.base);
+            return *this;
+        }
+
+        ~Trie() {
+            vector<unique_ptr<Trie>> pending;
+            for (auto &p : child) if (p) pending.push_back(std::move(p));
+            while (!pending.empty()) {
+                auto node = std::move(pending.back());
+                pending.pop_back();
+                // Detach descendants before the local node is destroyed.
+                for (auto &p : node->child) if (p) pending.push_back(std::move(p));
+            }
+        }
 
         // Insert the suffix starting at idx. Invalid keys leave the trie unchanged.
         void insert(string str, int idx = 0) {

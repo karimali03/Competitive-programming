@@ -3,6 +3,11 @@ namespace nb = Numberbrute;
 namespace vg = Numericalgen;
 namespace vb = Numericalbrute;
 
+namespace wide_fwht {
+long long mod;
+#include "../../templates/07- Number Theory/Polynomials/FWHT.cpp"
+}
+
 // Each count is the number of independent deterministic inputs for the group.
 const int cases = 3000;
 const unsigned long long seed = 0xACFC07;
@@ -327,6 +332,15 @@ void test_modular_convolutions() {
 
 void test_fwht() {
     CHECK(fwht::mul({1,0}, {0,1}, 1) == (vector<int>{0,1}));
+    for (long long modulus : {4000000000LL, LLONG_MAX, (1LL << 61) - 1}) {
+        wide_fwht::mod = modulus;
+        long long x = modulus - 1;
+        CHECK(wide_fwht::mul({x}, {x}, 0) == vector<int>{1});
+        CHECK(wide_fwht::mul({x,x}, {x,x}, 0) == (vector<int>{3,1}));
+        CHECK(wide_fwht::mul({x,x}, {x,x}, 1) == (vector<int>{1,3}));
+    }
+    long long x = wide_fwht::mod - 1; // modulus 2^61-1 is prime
+    CHECK(wide_fwht::mul({x,x}, {x,x}, 2) == (vector<int>{2,2}));
     for (int i = 0; i < cases; ++i) {
         int k = vg::rnd(0,6);
         auto a = vg::randSubset(k,0,400), b = vg::randSubset(k,0,400);

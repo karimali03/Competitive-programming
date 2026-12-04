@@ -43,7 +43,7 @@ Find the bug when you get WA: compare your solution against a slow brute force o
 cd "Stress Testing"
 # write sol.cpp (your solution), brute.cpp (slow but correct), gen.cpp (random input), chk.cpp (checker)
 ./stress.sh sol brute gen chk
-# Run exactly 3000 tests starting at seed 51, stopping on the first failure.
+# Run up to 3000 tests starting at seed 51, stopping on the first failure.
 ./stress.sh sol brute gen chk 3000 51
 ```
 

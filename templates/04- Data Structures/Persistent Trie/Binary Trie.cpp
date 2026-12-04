@@ -1,3 +1,4 @@
+// Stored keys and query XOR masks are in [0, 2^31).
 struct PersistentTrie {
     static const int LOG = 30;
 
