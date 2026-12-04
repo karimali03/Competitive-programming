@@ -1,3 +1,4 @@
+// Build/space O(n), is_pal O(1), cnt_start/cnt_end O(n).
 /*
 
   d1[i] -> odd center i
