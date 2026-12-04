@@ -4,7 +4,9 @@
 // Use binary lifting with minimum aggregation for O(log n) queries.
 // Parallel edges allowed; nonnegative capacities. Disconnected cuts may be zero.
 struct GomoryHu {
-    using ll=long long;
+#ifndef ll
+    using ll = long long;
+#endif
     int n;
     vector<tuple<int,int,ll>> edges;
     vector<int> par;

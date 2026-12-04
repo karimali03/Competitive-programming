@@ -3,7 +3,9 @@
 // General unit-capacity graphs: O(E min(sqrt(E), V^(2/3))).
 // Nonnegative capacities; total flow must fit ll.
 
+#ifndef ll
 using ll = long long;
+#endif
 
 struct Dinic {
     struct Edge {

@@ -39,7 +39,9 @@ Useful for:
 edge_flow(u,id):
     original capacity - residual capacity
 */
+#ifndef ll
 using ll = long long;
+#endif
 struct MCMF {
     struct Edge {
         int to, rev;

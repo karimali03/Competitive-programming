@@ -32,7 +32,9 @@ Use:
     alternative to Dinic
     often strong on dense/heavy max-flow graphs
 */
+#ifndef ll
 using ll = long long;
+#endif
 
 struct PushRelabel {
     struct Edge {

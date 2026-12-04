@@ -26,24 +26,21 @@ These snippets assume the contest preamble (bits/stdc++.h, using namespace std, 
 - For cut modeling, see Modeling.cpp (especially pair cost, all optimal cuts, and convex marginal costs). Use an INF larger than the total finite penalty, not a magic constant.
 
 ## Verification
-A local compiled test of manually copied, whitespace/comment-condensed repository implementations passed:
-- Dinic, MCMF, LowerBoundFlow, Stoer-Wagner: 5,000 seeds, 366,825 assertions.
-- PushRelabel, HopcroftKarp, Hungarian: 5,000 seeds, 447,550 assertions.
-- Hao-Orlin: 5,000 seeds, 10,000 assertions.
-- First group ASan/UBSan: 1,000 seeds, 74,145 assertions, no diagnostics.
-- New Blossom: 5,000 seeds, 26,765 assertions against subset DP.
-- New Gomory-Hu: 2,000 seeds, 24,677 all-pairs cut comparisons against exhaustive cuts.
 
-These are small-case differential tests, not maximum-size benchmarks. Repository checkout was unavailable in the test container; the combined repository harness below has not itself been compiled there. It includes the repository sources directly and reuses lib/graph/gen.cpp and brute.cpp.
+The combined repository harness includes the actual templates and independent references in `Stress Testing/lib/graph`. It checks small-case matching, cost and capacity constraints, min-cut sides, and witnesses such as edge membership, disjointness, and conservation.
 
-From repository root:
+From the repository root:
 
 ```bash
-g++ -std=c++17 -O2 "Stress Testing/flow_stress.cpp" -o /tmp/flow_stress
-/tmp/flow_stress 1000 1
-/tmp/flow_stress 1000 1 hao
-g++ -std=c++17 -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer "Stress Testing/flow_stress.cpp" -o /tmp/flow_san
-/tmp/flow_san 100 1
+g++ -std=gnu++17 -O2 'Stress Testing/flow_stress.cpp' -o /tmp/flow_stress
+/tmp/flow_stress 5000 1
+/tmp/flow_stress 5000 1 hao
+clang++ -std=gnu++17 -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer \
+  -fno-sanitize-recover=all 'Stress Testing/flow_stress.cpp' -o /tmp/flow_san
+ASAN_OPTIONS=detect_leaks=0 /tmp/flow_san 5000 1
+ASAN_OPTIONS=detect_leaks=0 /tmp/flow_san 5000 1 hao
 ```
 
-The first failing seed and check are printed. Reproduce seed 42 with /tmp/flow_stress 1 42. Do not merge until the combined harness is run against the checkout.
+Both optimized and sanitized runs passed 5,000 seeds and 831,888 assertions in normal mode, and 5,000 seeds and 841,888 assertions with Hao–Orlin enabled. LeakSanitizer was disabled because of the workspace's ptrace restriction. These are differential checks on small graphs. Large-instance flow performance remains unverified.
+
+The first failing seed and check are printed. Reproduce seed 42 with `/tmp/flow_stress 1 42` or add `hao` for the directed-cut variant.

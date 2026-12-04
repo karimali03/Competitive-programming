@@ -12,11 +12,7 @@ void add(int u,int v,int w = 0){
     wt[ne] = w;
     head[u] = ne++;
 }
-// Traverse neighbors of u
-for(int e = head[u] ; ~e ; e = nxt[e]){
-    int v = to[e];
-    int w = wt[e];
-}
+// Traverse inside solve: loop(u, e, v) { int w = wt[e]; }
 
 // full struct
 const int E = 1e6 + 5;

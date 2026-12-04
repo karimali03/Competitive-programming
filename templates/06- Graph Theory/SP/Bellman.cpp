@@ -1,10 +1,14 @@
+#ifndef int
 #include <bits/stdc++.h>
+#endif
 using namespace std;
 
+#ifndef ll
 using ll = long long;
+#endif
 
 // Intermediate relaxed distances must fit ll; finite answers in (-INF, INF).
-const ll INF = 4e18;
+const ll INF = 4'000'000'000'000'000'000LL;
 
 struct Edge {
     int u, v;
@@ -166,6 +170,8 @@ vector<int> any_neg_cycle(
     int n,
     const vector<Edge>& edges
 ) {
+    if (n == 0) return {};
+
     // Every node acts as initially reachable.
     vector<ll> d(n, 0);
     vector<int> par(n, -1);

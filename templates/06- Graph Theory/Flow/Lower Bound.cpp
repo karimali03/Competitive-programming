@@ -43,7 +43,9 @@ For lower bounds, cut value is:
 */
 
 struct LowerBoundFlow {
+#ifndef ll
     using ll = long long;
+#endif
     static constexpr ll INF = (ll)4e18;
 
     struct Edge {

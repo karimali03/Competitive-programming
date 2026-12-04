@@ -37,9 +37,9 @@ struct edge {
 	}
 };
 
-int MST_Kruskal(vector<edge> &edgeList, int n) { // O( E log(E) )
+int MST_Kruskal(vector<edge> &edgeList, int n, vector<edge> &edges) {
 	dsu uf(n);
-	vector<edge> edges;	
+	edges.clear();
 	int mstCost = 0;
 
 	sort(edgeList.begin(), edgeList.end());
@@ -53,4 +53,9 @@ int MST_Kruskal(vector<edge> &edgeList, int n) { // O( E log(E) )
 	}
 	// if size of edges != n-1, then no full MST
 	return mstCost;
+}
+
+int MST_Kruskal(vector<edge> &edgeList, int n) {
+	vector<edge> edges;
+	return MST_Kruskal(edgeList, n, edges);
 }

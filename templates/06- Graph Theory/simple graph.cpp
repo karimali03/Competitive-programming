@@ -14,7 +14,7 @@ bool is_valid_simple_graph(vector<int> degrees) {
     // Check 2: Sum of degrees must be even (Handshaking Lemma)
     long long sum_deg = 0;
     for (int d : degrees) {
-        if (d < 0) return false;
+        if (d < 0 || d >= n) return false;
         sum_deg += d;
     }
     if (sum_deg % 2 != 0) return false;
@@ -75,7 +75,7 @@ bool is_valid_simple_graph(vector<int> degrees) {
     return true;
 }
 
-int main() {
+signed main() {
     // Test Case 1: Valid Graph
     vector<int> d1 = {4, 3, 3, 2, 2};
     cout << "Test 1: " << (is_valid_simple_graph(d1) ? "Valid" : "Invalid") << endl;

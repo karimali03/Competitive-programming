@@ -40,3 +40,22 @@ void dfs(int v) {
         comp_cnt++;
     }
 }
+
+// After computing all SCCs, return the deduplicated condensation DAG.
+// IDs are sink-first: an edge a -> b always has a > b. O(V+E) time and space.
+vector<vector<int>> condensation(int n) {
+    vector<vector<int>> members(comp_cnt), dag(comp_cnt);
+    vector<int> last(comp_cnt, -1);
+    for (int u = 0; u < n; ++u) members[comp[u]].push_back(u);
+    for (int c = 0; c < comp_cnt; ++c) {
+        for (int u : members[c]) {
+            for (int v : adj[u]) {
+                int d = comp[v];
+                if (d == c || last[d] == c) continue;
+                last[d] = c;
+                dag[c].push_back(d);
+            }
+        }
+    }
+    return dag;
+}

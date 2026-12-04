@@ -13,7 +13,6 @@ struct edge {
     }
 };
 
-// O(E logV)
 vector<long long> Dijkstra(const vector<vector<edge>> &g, int n, int src) {
     vector<long long> dist(n, INF);
   

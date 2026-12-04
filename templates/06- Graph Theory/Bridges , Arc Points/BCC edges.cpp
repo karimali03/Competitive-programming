@@ -95,31 +95,26 @@ struct Biconnected {
 
     void build_tree() {
         // 0..n-1 reserved for articulation vertices
-        tree.resize(n + BCC.size());
+        tree.assign(n + BCC.size(), {});
+        id.assign(n, -1);
+        vector<int> seen(n, -1);
         bct_n = n;
 
         for(auto &comp : BCC) {
             int block = bct_n++;
 
-            vector<int> vertices;
-
             for(int eid : comp) {
                 auto [u,v] = edges[eid];
-                vertices.push_back(u);
-                vertices.push_back(v);
-            }
-
-            sort(vertices.begin(), vertices.end());
-            vertices.erase(unique(vertices.begin(), vertices.end()), vertices.end());
-
-            for(int u : vertices) {
-                if(is_cutpoint[u]) {
-                    tree[u].push_back(block);
-                    tree[block].push_back(u);
-                    id[u] = u;
-                }
-                else {
-                    id[u] = block;
+                for (int x : {u, v}) {
+                    if (seen[x] == block) continue;
+                    seen[x] = block;
+                    if(is_cutpoint[x]) {
+                        tree[x].push_back(block);
+                        tree[block].push_back(x);
+                        id[x] = x;
+                    } else {
+                        id[x] = block;
+                    }
                 }
             }
         }

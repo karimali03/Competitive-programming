@@ -18,9 +18,10 @@ void solve(int test_case) {
         ret.push_back(x+1);
     };
     f(i,0,n) if(!vis[i]) dfs(i);
-    if(cycle) NA; // there is no valid topo sort
+    if(cycle) cout << "IMPOSSIBLE" << ln;
     else{
         reverse(all(ret));
-        cout<<ret<<ln;
+        for (int v : ret) cout << v << ' ';
+        cout << ln;
     }
 }
