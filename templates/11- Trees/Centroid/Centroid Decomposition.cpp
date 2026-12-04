@@ -1,115 +1,106 @@
 #ifndef CONTEST_CENTROID_DECOMPOSITION
 #define CONTEST_CENTROID_DECOMPOSITION
 
-// Connected 0-based tree. Use nonnegative edge weights and representable distances.
-struct CentroidDecomposition {
-    struct Edge {
-        int to;
-        long long weight;
-    };
-    struct Visit {
-        int vertex, parent_index, depth;
-        long long distance;
-    };
+// Connected 0-based tree with nonnegative weights. Distances fit long long.
+const int CENTROID_MAXN = 200'005;
+int centroid_n;
+vector<pair<int, long long>> centroid_adj[CENTROID_MAXN];
+bool removed[CENTROID_MAXN];
+int subtree_size[CENTROID_MAXN], centroid_parent[CENTROID_MAXN];
+int component[CENTROID_MAXN], component_size;
 
-    int n;
-    vector<vector<Edge>> graph;
-    vector<char> removed;
-    vector<int> size, parent, component;
+int branch_size;
+int branch_vertex[CENTROID_MAXN], branch_parent[CENTROID_MAXN];
+int branch_depth[CENTROID_MAXN];
+long long branch_distance[CENTROID_MAXN];
 
-    explicit CentroidDecomposition(int n)
-        : n(n), graph(n), removed(n), size(n), parent(n) {
-        component.reserve(n);
+void init_centroid(int n) {
+    assert(0 <= n && n <= CENTROID_MAXN);
+    for (int u = 0; u < centroid_n; ++u) centroid_adj[u].clear();
+    centroid_n = n;
+    fill(removed, removed + n, false);
+}
+
+void add_centroid_edge(int u, int v, long long weight = 1) {
+    assert(weight >= 0);
+    centroid_adj[u].push_back({v, weight});
+    centroid_adj[v].push_back({u, weight});
+}
+
+// Root the active component, then walk toward a side larger than half.
+int find_centroid(int root) {
+    component_size = 1;
+    component[0] = root;
+    centroid_parent[root] = -1;
+    for (int i = 0; i < component_size; ++i) {
+        int u = component[i];
+        subtree_size[u] = 1;
+        for (auto [v, w] : centroid_adj[u]) {
+            if (removed[v] || v == centroid_parent[u]) continue;
+            centroid_parent[v] = u;
+            component[component_size++] = v;
+        }
+    }
+    for (int i = component_size - 1; i > 0; --i) {
+        int u = component[i];
+        subtree_size[centroid_parent[u]] += subtree_size[u];
     }
 
-    void add_edge(int u, int v, long long weight = 1) {
-        assert(weight >= 0);
-        graph[u].push_back({v, weight});
-        graph[v].push_back({u, weight});
-    }
-
-    // Root the active component, then walk to its heavy side. Linear in the
-    // adjacency scanned, including edges to previously removed centroids.
-    int find_centroid(int root) {
-        component.clear();
-        component.push_back(root);
-        parent[root] = -1;
-        for (size_t i = 0; i < component.size(); ++i) {
-            int u = component[i];
-            size[u] = 1;
-            for (Edge e : graph[u]) {
-                if (removed[e.to] || e.to == parent[u]) continue;
-                parent[e.to] = u;
-                component.push_back(e.to);
+    int u = root;
+    while (true) {
+        int next = -1;
+        for (auto [v, w] : centroid_adj[u]) {
+            if (!removed[v] && centroid_parent[v] == u &&
+                subtree_size[v] > component_size / 2) {
+                next = v;
+                break;
             }
         }
-        for (int i = (int)component.size() - 1; i > 0; --i) {
-            int u = component[i];
-            size[parent[u]] += size[u];
-        }
-
-        int u = root, half = size[root] / 2;
-        while (true) {
-            int next = -1;
-            for (Edge e : graph[u]) {
-                if (!removed[e.to] && parent[e.to] == u && size[e.to] > half) {
-                    next = e.to;
-                    break;
-                }
-            }
-            if (next == -1) return u;
-            u = next;
-        }
+        if (next == -1) return u;
+        u = next;
     }
+}
 
-    // Walk one active neighbor branch. The parent index refers to an earlier
-    // entry, or -1 for the vertex next to the centroid. Bounds are inclusive.
-    void collect(int centroid, Edge first, vector<Visit>& branch,
-                 int max_depth = INT_MAX, long long max_distance = LLONG_MAX) const {
-        branch.clear();
-        if (removed[first.to] || max_depth < 1 || first.weight > max_distance) return;
-        branch.push_back({first.to, -1, 1, first.weight});
-        for (size_t i = 0; i < branch.size(); ++i) {
-            Visit cur = branch[i];
-            if (cur.depth == max_depth) continue;
-            int p = cur.parent_index == -1 ? centroid : branch[cur.parent_index].vertex;
-            for (Edge e : graph[cur.vertex]) {
-                if (removed[e.to] || e.to == p || e.weight > max_distance - cur.distance) continue;
-                branch.push_back({e.to, (int)i, cur.depth + 1, cur.distance + e.weight});
-            }
+// Fill one branch in parent-before-child order. branch_parent stores indices.
+// Bounds are inclusive. Calling again overwrites the previous branch.
+void collect_branch(int c, int v, long long weight, int max_depth = CENTROID_MAXN,
+                    long long max_distance = LLONG_MAX) {
+    branch_size = 0;
+    if (removed[v] || max_depth < 1 || weight > max_distance) return;
+    branch_vertex[0] = v;
+    branch_parent[0] = -1;
+    branch_depth[0] = 1;
+    branch_distance[0] = weight;
+    branch_size = 1;
+    for (int i = 0; i < branch_size; ++i) {
+        if (branch_depth[i] == max_depth) continue;
+        int p = branch_parent[i] == -1 ? c : branch_vertex[branch_parent[i]];
+        for (auto [to, w] : centroid_adj[branch_vertex[i]]) {
+            if (removed[to] || to == p || w > max_distance - branch_distance[i]) continue;
+            int j = branch_size++;
+            branch_vertex[j] = to;
+            branch_parent[j] = i;
+            branch_depth[j] = branch_depth[i] + 1;
+            branch_distance[j] = branch_distance[i] + w;
         }
     }
+}
 
-    void decompose(int root, const function<void(int)>& process) {
-        int c = find_centroid(root);
-        process(c);
-        removed[c] = true;
-        for (Edge e : graph[c]) {
-            if (!removed[e.to]) decompose(e.to, process);
-        }
+void decompose_centroid(int root, void (*process)(int)) {
+    int c = find_centroid(root);
+    process(c);
+    removed[c] = true;
+    for (auto [v, w] : centroid_adj[c]) {
+        if (!removed[v]) decompose_centroid(v, process);
     }
+}
 
-    // process(c) runs while c and its current component are still active.
-    // O(n log n) before callback work. Component walks are iterative.
-    void build(const function<void(int)>& process) {
-        fill(removed.begin(), removed.end(), false);
-        if (n > 0) decompose(0, process);
-    }
-
-    // Lists {centroid ancestor, distance} for every vertex, including itself.
-    // O(n log n) time and space, with no LCA calls during queries.
-    vector<vector<pair<int,long long>>> build_paths() {
-        vector<vector<pair<int,long long>>> paths(n);
-        vector<Visit> branch;
-        build([&](int c) {
-            paths[c].push_back({c, 0});
-            for (Edge e : graph[c]) {
-                collect(c, e, branch);
-                for (Visit v : branch) paths[v.vertex].push_back({c, v.distance});
-            }
-        });
-        return paths;
-    }
-};
+// O(n log n) before process() work. process(c) sees the active component.
+// Only the decomposition recurses, so recursion depth is O(log n).
+void build_centroid(void (*process)(int)) {
+    if (centroid_n == 0) return;
+    fill(removed, removed + centroid_n, false);
+    decompose_centroid(0, process);
+}
 
 #endif

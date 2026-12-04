@@ -1,51 +1,54 @@
-#include "Centroid Decomposition.cpp"
+#include "Centroid Paths.cpp"
 
-// CF Gym 100633D. Paint a weighted-distance ball and query the latest color.
-struct CentroidRadiusPaint {
-    struct Paint {
-        long long remaining;
-        int color;
-        long long time;
-    };
+// CF Gym 100633D. Call build_centroid_paths() and init_radius_paint() first.
+vector<long long> paint_radius[CENTROID_MAXN], paint_time[CENTROID_MAXN];
+vector<int> paint_color[CENTROID_MAXN];
+int initial_paint_color;
+long long paint_clock;
 
-    vector<vector<pair<int,long long>>> paths;
-    vector<vector<Paint>> paints;
-    int initial_color;
-    long long time = 0;
+void init_radius_paint(int initial_color = 0) {
+    initial_paint_color = initial_color;
+    paint_clock = 0;
+    for (int u = 0; u < centroid_n; ++u) {
+        paint_radius[u].clear();
+        paint_time[u].clear();
+        paint_color[u].clear();
+    }
+}
 
-    explicit CentroidRadiusPaint(CentroidDecomposition& tree, int initial_color = 0)
-        : paths(tree.build_paths()), paints(tree.n), initial_color(initial_color) {}
+// Amortized O(log n). A newer radius dominates older radii it contains.
+void paint_ball(int vertex, long long radius, int color) {
+    ++paint_clock;
+    for (auto [c, d] : centroid_paths[vertex]) {
+        if (d > radius) continue;
+        long long remaining = radius - d;
+        while (!paint_radius[c].empty() && paint_radius[c].back() <= remaining) {
+            paint_radius[c].pop_back();
+            paint_time[c].pop_back();
+            paint_color[c].pop_back();
+        }
+        paint_radius[c].push_back(remaining);
+        paint_time[c].push_back(paint_clock);
+        paint_color[c].push_back(color);
+    }
+}
 
-    // Amortized O(log n). A newer radius dominates older radii it contains.
-    void paint(int vertex, long long radius, int color) {
-        ++time;
-        for (auto [c, d] : paths[vertex]) {
-            if (d > radius) continue;
-            long long remaining = radius - d;
-            auto& history = paints[c];
-            while (!history.empty() && history.back().remaining <= remaining)
-                history.pop_back();
-            history.push_back({remaining, color, time});
+// O(log n log(q+2)) after q paints. Each history decreases by radius.
+int color_at(int vertex) {
+    int color = initial_paint_color;
+    long long latest = 0;
+    for (auto [c, d] : centroid_paths[vertex]) {
+        const auto& radii = paint_radius[c];
+        int lo = 0, hi = radii.size();
+        while (lo < hi) {
+            int mid = lo + (hi - lo) / 2;
+            if (radii[mid] >= d) lo = mid + 1;
+            else hi = mid;
+        }
+        if (lo > 0 && paint_time[c][lo - 1] > latest) {
+            latest = paint_time[c][lo - 1];
+            color = paint_color[c][lo - 1];
         }
     }
-
-    // O(log n log(q+2)) after q paints. Each history decreases by radius.
-    int color_at(int vertex) const {
-        int color = initial_color;
-        long long latest = 0;
-        for (auto [c, d] : paths[vertex]) {
-            const auto& history = paints[c];
-            int lo = 0, hi = history.size();
-            while (lo < hi) {
-                int mid = lo + (hi - lo) / 2;
-                if (history[mid].remaining >= d) lo = mid + 1;
-                else hi = mid;
-            }
-            if (lo > 0 && history[lo - 1].time > latest) {
-                latest = history[lo - 1].time;
-                color = history[lo - 1].color;
-            }
-        }
-        return color;
-    }
-};
+    return color;
+}
