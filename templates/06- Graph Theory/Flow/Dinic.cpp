@@ -19,6 +19,7 @@ struct Dinic {
 
     // returns index of edge inside g[u]
     int add_edge(int u, int v, ll cap) {
+        assert(cap >= 0);
         int id = g[u].size();
 
         g[u].push_back({v, (int)g[v].size() + (u == v), cap, cap});
@@ -77,16 +78,19 @@ struct Dinic {
         return 0;
     }
 
-    ll max_flow(int s, int t) {
-        assert(s != t);
-        const ll INF = 4e18;
+    // Returns additional flow on the current residual graph, up to limit.
+    ll max_flow(int s, int t, ll limit = LLONG_MAX) {
+        assert(s != t && limit >= 0);
         ll flow = 0;
 
-        while (bfs(s, t)) {
+        while (flow < limit && bfs(s, t)) {
             fill(ptr.begin(), ptr.end(), 0);
 
-            while (ll f = dfs(s, t, INF))
+            while (flow < limit) {
+                ll f = dfs(s, t, limit-flow);
+                if (!f) break;
                 flow += f;
+            }
         }
 
         return flow;
@@ -117,6 +121,18 @@ struct Dinic {
             }
         }
 
+        return vis;
+    }
+
+    // Vertices that can reach t in residual graph; forced sink side in every min cut.
+    vector<bool> min_cut_sink_side(int t) {
+        vector<bool> vis(n); queue<int> q; q.push(t); vis[t]=true;
+        while(!q.empty()) {
+            int v=q.front(); q.pop();
+            for(auto &e:g[v]) if(!vis[e.to] && g[e.to][e.rev].cap>0) {
+                vis[e.to]=true; q.push(e.to);
+            }
+        }
         return vis;
     }
 
