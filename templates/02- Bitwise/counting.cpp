@@ -1,6 +1,6 @@
 // Count integers x in [0, n] where bit `bit` is set.
 // Use for range sums of AND/OR/XOR contributions or counting bit frequencies.
-// Accepts nonnegative ll values and bit positions 0..62.
+// Accepts nonnegative ll values and bit positions 0..62. O(1) time and space.
 ll countOnesAtBitUpTo(ll n, int bit) {
     assert(n >= 0);
     assert(0 <= bit && bit < 63);
@@ -25,17 +25,17 @@ ll countOnesAtBitInRange(ll left, ll right, int bit) {
     return rightCount - beforeLeft;
 }
 
-// Count total set bits among all integers in [0, n], capped at LLONG_MAX.
-// Use for problems asking for sum of popcount over a prefix.
-ll countTotalSetBitsUpTo(ll n) {
+// Exact total set bits in [0, n]. O(63) time and O(1) space.
+__int128 countTotalSetBitsUpToExact(ll n) {
     assert(n >= 0);
-    ll ans = 0;
-    for (int bit = 0; bit < 63; ++bit) {
-        ll add = countOnesAtBitUpTo(n, bit);
-        if (LLONG_MAX - ans < add) return LLONG_MAX;
-        ans += add;
-    }
+    __int128 ans = 0;
+    for (int bit = 0; bit < 63; ++bit) ans += countOnesAtBitUpTo(n, bit);
     return ans;
+}
+
+// Compatibility helper that caps the result at LLONG_MAX.
+ll countTotalSetBitsUpTo(ll n) {
+    return min<__int128>(countTotalSetBitsUpToExact(n), LLONG_MAX);
 }
 
 /*

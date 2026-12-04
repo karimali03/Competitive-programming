@@ -1,4 +1,4 @@
-// insert/canMake/maxXor/minXor O(B), space O(B), B=63.
+// insert/canMake/maxXor/minXor/kthXor take O(B) time. Space O(B), B=63.
 // XOR linear basis for nonnegative ll values.
 // Use it for subset-XOR reachability, maximum XOR, and dependency detection.
 struct XorBasis {
@@ -67,6 +67,23 @@ struct XorBasis {
         if (rankValue >= 63) return LLONG_MAX;
         return 1LL << rankValue;
     }
+
+    // Return the k-th distinct achievable XOR in ascending order (0-based).
+    // The empty subset gives the first value, 0. Returns -1 if k is out of range.
+    ll kthXor(unsigned long long k) const {
+        if (k >= (1ULL << rankValue)) return -1;
+        ll ans = 0;
+        int pivotsLeft = rankValue;
+        for (int bit = BITS - 1; bit >= 0; --bit) {
+            if (!basis[bit]) continue;
+            // Each chosen higher pivot fixes all higher bits and may flip this one.
+            bool current = (ans >> bit) & 1LL;
+            bool wanted = (k >> --pivotsLeft) & 1ULL;
+            if (current != wanted) ans ^= basis[bit];
+        }
+        return ans;
+    }
+
     ll minXor(ll start=0) const {
         assert(start>=0);
         for(int i=BITS-1;i>=0;i--) start=min(start,start^basis[i]);

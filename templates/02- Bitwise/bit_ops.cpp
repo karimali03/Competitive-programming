@@ -1,6 +1,7 @@
+// All operations below take O(1) time and space on a 64-bit machine.
 // Return true if bit i of x is 1.
 // Use this for direct mask membership checks. Valid for nonnegative ll values:
-// 0 <= i < 63, because 1LL << 63 is not safe for signed integers.
+// 0 <= i < 63. Use an unsigned mask when bit 63 represents data.
 bool getBit(ll x, int i) {
     assert(0 <= i && i < 63);
     return (x & (1LL << i)) != 0;

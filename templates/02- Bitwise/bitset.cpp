@@ -1,9 +1,9 @@
 // Return possible subset sums for nonnegative values up to maxSum.
 // possible[s] is 1 iff some subset has sum s. Sums above maxSum are ignored.
-// Use this when maxSum is known at runtime or you do not want a template.
+// Use when maxSum is known at runtime. O(n*(maxSum+1)) time and O(maxSum+1) space.
 vector<char> possibleSubsetSums(const vector<int>& values, int maxSum) {
     assert(maxSum >= 0);
-    vector<char> possible(maxSum + 1, 0);
+    vector<char> possible((size_t)maxSum + 1, 0);
     possible[0] = 1;
 
     for (int value : values) {
@@ -28,8 +28,23 @@ bool canMakeSubsetSum(const vector<int>& values, int target) {
 vector<int> listSubsetSums(const vector<int>& values, int maxSum) {
     vector<char> possible = possibleSubsetSums(values, maxSum);
     vector<int> sums;
-    for (int sum = 0; sum <= maxSum; ++sum) {
+    for (size_t sum = 0; sum < possible.size(); ++sum) {
         if (possible[sum]) sums.push_back(sum);
     }
     return sums;
+}
+
+// Packed variant when the maximum sum is known at compile time.
+// bit s is reachable for 0 <= s < N. Each value is used at most once.
+// GNU libstdc++ processes O(n * ceil(N / word bits)) words and stores O(N) bits.
+template<size_t N>
+bitset<N> possibleSubsetSumsBitset(const vector<int>& values) {
+    static_assert(N > 0, "the bitset must store sum zero");
+    bitset<N> possible;
+    possible.set(0);
+    for (int value : values) {
+        assert(value >= 0);
+        if ((size_t)value < N) possible |= possible << value;
+    }
+    return possible;
 }
