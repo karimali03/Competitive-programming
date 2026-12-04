@@ -97,6 +97,9 @@ namespace weighted {
 namespace weighted_rollback {
 #include "../../templates/06- Graph Theory/DSU/Weighted rollback DSU.cpp"
 }
+namespace dynamic_connectivity {
+#include "../../templates/06- Graph Theory/DSU/Dynamic Connectivity offline.cpp"
+}
 namespace hao {
 #define main directed_cut_main
 #include "../../templates/06- Graph Theory/Flow/hao_orlin.cpp"
@@ -449,6 +452,112 @@ void test_disjoint_sets(int n) {
     }
 }
 
+void test_signed_paths(int n) {
+    auto endpoints = multigraph(n, rnd(0, 12));
+    auto weights = randVec(endpoints.size(), -9, 9);
+    vector<bellman::Edge> edges;
+    vii outgoing(n);
+    for (int i = 0; i < (int)endpoints.size(); ++i) {
+        auto [u, v] = endpoints[i];
+        edges.push_back({u - 1, v - 1, weights[i]});
+        outgoing[u - 1].push_back(i);
+    }
+
+    const auto ref = floyd(n, endpoints, weights);
+    int source = rnd(0, n - 1);
+    bool any_negative = false, reachable_negative = false;
+    vector<long long> classified(n, bellman::INF);
+    for (int v = 1; v <= n; ++v) {
+        if (ref[v][v] < 0) {
+            any_negative = true;
+            reachable_negative |= ref[source + 1][v] != INF;
+        }
+        if (ref[source + 1][v] == INF) continue;
+        classified[v - 1] = ref[source + 1][v];
+        for (int k = 1; k <= n; ++k) {
+            if (ref[k][k] < 0 && ref[source + 1][k] != INF && ref[k][v] != INF)
+                classified[v - 1] = -bellman::INF;
+        }
+    }
+    require(bellman::bellman_neg_inf(n, edges, source) == classified, "signed distance classification");
+
+    auto witness_weight = [&](const vi &path) {
+        long long sum = 0;
+        for (int u : path) require(0 <= u && u < n, "signed witness vertex");
+        for (size_t i = 1; i < path.size(); ++i) {
+            long long cost = INF;
+            for (int id : outgoing[path[i - 1]]) {
+                if (edges[id].v == path[i]) cost = min(cost, edges[id].w);
+            }
+            require(cost != INF, "signed witness edge");
+            sum += cost;
+        }
+        return sum;
+    };
+    auto cycle = bellman::any_neg_cycle(n, edges);
+    require(cycle.empty() != any_negative, "negative cycle existence");
+    if (!cycle.empty())
+        require(cycle.size() > 1 && cycle.front() == cycle.back() && witness_weight(cycle) < 0,
+                "negative cycle witness");
+    auto reachable = bellman::neg_cycle_from_src(n, edges, source);
+    require(reachable.empty() != reachable_negative, "reachable negative cycle existence");
+    if (!reachable.empty()) {
+        require(reachable.size() > 1 && reachable.front() == reachable.back() && witness_weight(reachable) < 0,
+                "reachable cycle witness");
+        require(ref[source + 1][reachable.front() + 1] != INF, "cycle is reachable");
+    } else {
+        auto [dist, parent] = bellman::bellman_with_parent(n, edges, source);
+        require(dist == classified, "signed finite shortest distances");
+        for (int v = 0; v < n; ++v) {
+            auto path = bellman::restore_path(source, v, parent);
+            require(path.empty() == (dist[v] == bellman::INF), "signed path existence");
+            if (!path.empty())
+                require(path.front() == source && path.back() == v && witness_weight(path) == dist[v],
+                        "signed shortest path witness");
+        }
+    }
+
+    int depth = rnd(0, 4);
+    vector<long long> bounded(n, bellman::INF);
+    auto enumerate = [&](auto &&walk, int u, int left, long long cost) -> void {
+        bounded[u] = min(bounded[u], cost);
+        if (left == 0) return;
+        for (int id : outgoing[u]) walk(walk, edges[id].v, left - 1, cost + edges[id].w);
+    };
+    enumerate(enumerate, source, depth, 0);
+    require(bellman::bellman_k_edges(n, edges, source, depth) == bounded, "bounded signed walks");
+}
+
+void test_dynamic_connectivity(int n) {
+    int q = rnd(0, 40);
+    set<pii> active;
+    ostringstream input;
+    input << n << ' ' << q << '\n';
+    ostringstream expected;
+    for (int i = 0; i < q; ++i) {
+        if (rnd(0, 2) == 0) {
+            input << "?\n";
+            expected << countComps(n, vector<pii>(all(active))) << '\n';
+        } else {
+            pii edge = {(pii::first_type)rnd(1, n), (pii::first_type)rnd(1, n)};
+            if (edge.first > edge.second) swap(edge.first, edge.second);
+            bool remove = active.erase(edge);
+            if (!remove) active.insert(edge);
+            if (randBool()) swap(edge.first, edge.second);
+            input << (remove ? '-' : '+') << ' ' << edge.first << ' ' << edge.second << '\n';
+        }
+    }
+
+    istringstream in(input.str());
+    ostringstream out;
+    auto *old_in = cin.rdbuf(in.rdbuf());
+    auto *old_out = cout.rdbuf(out.rdbuf());
+    dynamic_connectivity::solve();
+    cin.rdbuf(old_in);
+    cout.rdbuf(old_out);
+    require(out.str() == expected.str(), "offline dynamic connectivity");
+}
+
 void boundaries() {
     require(bellman::any_neg_cycle(0,{}).empty(), "empty Bellman graph");
     vii g={{},{2},{}};
@@ -489,6 +598,8 @@ signed main(signed argc, char **argv){
         test_ranges(n);
         test_cycles(n);
         test_disjoint_sets(n);
+        test_signed_paths(n);
+        test_dynamic_connectivity(n);
     }
     cout<<"PASS "<<count<<" seeds, "<<checks<<" checks\n";
 }
