@@ -40,7 +40,7 @@ Complexity:
     Normally: O(K * N^2)
 
     With D&C:
-        O(K * N * log N) transitions approximately
+        O(K * N * log N) transitions
 
     If cost(l,r) can be moved efficiently, this becomes practical.
 
@@ -169,13 +169,21 @@ void calc(int g, int l, int r, int optL, int optR) {
 }
 
 
-void solve() {
-
-    cin >> n >> k;
-
-    for (int i = 0; i < n; i++)
-        cin >> v[i];
-
+// O(n log n + groups*n log n) with this O(1)-per-move cost update.
+// Returns the minimum sum of first-to-last spans in exactly groups
+// nonempty contiguous pieces. Accepts arbitrary labels. Returns -1 if
+// the group count or the fixed table capacity is invalid.
+int dnc_partition_cost(const vi& values, int groups) {
+    if (values.empty() && groups == 0) return 0;
+    if (values.size() > N || groups < 1 || groups > K || groups > (int)values.size())
+        return -1;
+    n = values.size();
+    k = groups;
+    vi labels = values;
+    sort(all(labels));
+    labels.erase(unique(all(labels)), labels.end());
+    for (int i = 0; i < n; ++i)
+        v[i] = lower_bound(all(labels), values[i]) - labels.begin();
 
     // --------------------------------------------------------
     // Base:
@@ -186,7 +194,7 @@ void solve() {
 
     res = 0;
 
-    for (int i = 0; i <= n; i++)
+    for (int i = 0; i < n; i++)
         pos[i].clear();
 
     for (int i = 0; i < n; i++) {
@@ -206,7 +214,7 @@ void solve() {
         cur_r = -1;
         res = 0;
 
-        for (int i = 0; i <= n; i++)
+        for (int i = 0; i < n; i++)
             pos[i].clear();
 
         calc( g,
@@ -217,5 +225,13 @@ void solve() {
         );
     }
 
-    cout << dp[k-1][n-1] << '\n';
+    return dp[k-1][n-1];
+}
+
+void solve() {
+    int length, groups;
+    cin >> length >> groups;
+    vi values(length);
+    for (auto& x : values) cin >> x;
+    cout << dnc_partition_cost(values, groups) << '\n';
 }

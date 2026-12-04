@@ -1,10 +1,13 @@
+// Minimize the difference between the largest and smallest decimal digits in
+// [l,r]. Zero has spread zero. The witness res is the smallest optimal number.
+// Leading zeros are ignored. O(B*10^3) time and O(B*10^2) space for B digits.
 string L,R;
 ll dp[20][2][2][2][11][11];
 // pos, tight left, tight right ,started, property
 // 0 , 1 , 1 , 0 , ----
 ll rec(int pos, bool tl,bool tr,bool st,int mn,int mx) {
  
-    if (pos == (int)R.size())   return (st ? mx-mn : 20);
+    if (pos == (int)R.size())   return (st ? mx-mn : 0);
     
     ll &ret = dp[pos][tl][tr][st][mn][mx];
     if (~ret) return ret;
@@ -41,6 +44,7 @@ void build(int pos, bool tl,bool tr,bool st,int mn,int mx){
 
 
 int dp_digit(int l,int r){
+    assert(0 <= l && l <= r);
     L = to_string(l);
     R = to_string(r);
     while (L.size() < R.size()) L = '0' + L;
@@ -48,8 +52,7 @@ int dp_digit(int l,int r){
     res.clear();
     int ans = rec(0,1,1,0,10,0);
     build(0,1,1,0,10,0);
-    reverse(all(res));
-    while (res.back() == '0') res.pop_back();
-    reverse(all(res));
+    auto first = res.find_first_not_of('0');
+    res = first == string::npos ? "0" : res.substr(first);
     return ans;
 }
