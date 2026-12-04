@@ -30,6 +30,7 @@ struct HopcroftKarp {
     int n, m;
     vector<vector<int>> g;
     vector<int> ml, mr, dist;
+    int shortest;
 
     HopcroftKarp(int n, int m)
         : n(n), m(m), g(n), ml(n, -1), mr(m, -1), dist(n) {}
@@ -49,17 +50,18 @@ struct HopcroftKarp {
             }
         }
 
-        bool found = false;
+        shortest = INT_MAX;
 
         while (!q.empty()) {
             int u = q.front();
             q.pop();
+            if(dist[u] >= shortest) continue;
 
             for (int v : g[u]) {
                 int nxt = mr[v];
 
                 if (nxt == -1)
-                    found = true;
+                    shortest = dist[u]+1;
                 else if (dist[nxt] == -1) {
                     dist[nxt] = dist[u] + 1;
                     q.push(nxt);
@@ -67,15 +69,15 @@ struct HopcroftKarp {
             }
         }
 
-        return found;
+        return shortest != INT_MAX;
     }
 
     bool dfs(int u) {
         for (int v : g[u]) {
             int nxt = mr[v];
 
-            if (nxt == -1 ||
-                (dist[nxt] == dist[u] + 1 && dfs(nxt))) {
+            if ((nxt == -1 && dist[u]+1 == shortest) ||
+                (nxt != -1 && dist[nxt] == dist[u] + 1 && dfs(nxt))) {
 
                 ml[u] = v;
                 mr[v] = u;
@@ -88,7 +90,7 @@ struct HopcroftKarp {
     }
 
     int max_matching() {
-        int ans = 0;
+        int ans = count_if(ml.begin(),ml.end(),[](int v){return v!=-1;});
 
         while (bfs()) {
             for (int u = 0; u < n; u++)
@@ -230,8 +232,7 @@ struct HopcroftKarp {
         }
 
         return vis;
-    }  
-};
+    }
 
 
 /*
@@ -267,3 +268,4 @@ array<int,3> matching_stats() {
         accumulate(R.begin(), R.end(), 0LL)
     };
 }
+};
