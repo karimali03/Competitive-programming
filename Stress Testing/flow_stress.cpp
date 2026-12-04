@@ -20,6 +20,8 @@ using vii=vector<vi>;
 #include "../templates/06- Graph Theory/Flow/HopcroftKarp.cpp"
 #include "../templates/06- Graph Theory/Flow/Hungarian.cpp"
 #include "../templates/06- Graph Theory/Flow/global min cut.cpp"
+#include "../templates/06- Graph Theory/Flow/Blossom.cpp"
+#include "../templates/06- Graph Theory/Flow/GomoryHu.cpp"
 #define main hao_orlin_main
 #include "../templates/06- Graph Theory/Flow/hao_orlin.cpp"
 #undef main
@@ -113,6 +115,21 @@ void run(bool hao){
     ll cut=0;
     for(int u=0;u<n;u++) for(int v=0;v<n;v++) if(in[u]&&!in[v]) cut+=mat[u][v];
     check(cut==value,"Stoer Wagner witness");
+    GomoryHu gh(n);
+    for(auto [u,v]:ue) gh.add_edge(u-1,v-1,mat[u-1][v-1]);
+    gh.build();
+    for(int u=0;u<n;u++) for(int v=u+1;v<n;v++)
+        check(gh.query(u,v)==maxFlow(n,de,dw,u+1,v+1),"Gomory-Hu all pairs");
+    Blossom bl(n);
+    for(auto [u,v]:ue) bl.add_edge(u-1,v-1);
+    check(bl.max_matching()==maxMatching(n,ue),"Blossom");
+    vi seen(n);
+    for(auto [u,v]:bl.matching_edges()){
+        check(!seen[u]&&!seen[v],"Blossom disjoint");
+        seen[u]=seen[v]=1;
+        check(find(ue.begin(),ue.end(),make_pair(u+1,v+1))!=ue.end() ||
+              find(ue.begin(),ue.end(),make_pair(v+1,u+1))!=ue.end(),"Blossom edge");
+    }
     if(hao){
         HaoOrlin h(n); for(int i=0;i<(int)e.size();i++) h.addEdge(e[i].first-1,e[i].second-1,w[i]);
         ll ans=LLONG_MAX;
