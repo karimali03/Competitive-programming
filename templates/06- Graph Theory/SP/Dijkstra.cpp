@@ -1,9 +1,12 @@
-const int INF = 1e9;
+// Nonnegative weights. O((V+E) log(V+E)) time, O(V+E) extra space.
+// Distances must be < INF. Return type vector<long long>; use auto at call sites.
+const long long INF = (1LL << 62);
 
 struct edge {
-    int to, w;
+    int to;
+    long long w;
 
-    edge(int to = 0, int w = 0) : to(to), w(w) {}
+    edge(int to = 0, long long w = 0) : to(to), w(w) {}
 
     bool operator <(const edge &e) const {
         return w > e.w;
@@ -11,8 +14,8 @@ struct edge {
 };
 
 // O(E logV)
-vector<int> Dijkstra(const vector<vector<edge>> &g, int n, int src) {
-    vector<int> dist(n, INF);
+vector<long long> Dijkstra(const vector<vector<edge>> &g, int n, int src) {
+    vector<long long> dist(n, INF);
   
     priority_queue<edge> q; 
     
@@ -26,7 +29,8 @@ vector<int> Dijkstra(const vector<vector<edge>> &g, int n, int src) {
     
         for (auto &it : g[cur.to]) {
           
-            if (dist[it.to] > cur.w + it.w) {
+            assert(it.w >= 0);
+            if (it.w < INF - cur.w && dist[it.to] > cur.w + it.w) {
                 dist[it.to] = cur.w + it.w;
                 q.push(edge(it.to, dist[it.to]));
             }
