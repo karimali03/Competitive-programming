@@ -6,7 +6,7 @@ Use these triggers to choose a candidate algorithm, then prove the property it d
 |---|---|---|
 | Binary lifting | kth ancestor, static path aggregate, jump while predicate holds | O(n log n) build, O(log n) query; root self-parent |
 | HLD | path updates/queries, noncommutative path | O(n) decomposition and O(log² n) per operation with a segment tree. Reverse upward segments. |
-| Centroid decomposition | count paths by length / distance, dynamic nearest marked node | O(log n) centroid levels; process paths crossing centroid, recurse into components |
+| [Centroid decomposition](<../11- Trees/Centroid/README.md>) | count paths by length or weight, dynamic nearest marked node, radius updates | O(log n) centroid levels. Process paths crossing the centroid, then recurse into its components. |
 | Centroid pair counting | count distance pairs | query previous child subtrees before inserting current subtree, or count all minus each child |
 | Virtual tree | many queries on small subsets of vertices | sort by DFS order, add LCAs of consecutive nodes, connect by ancestor stack; O(k log k + k log n) |
 | Rollback DSU | offline add/remove connectivity | edge lifetime intervals on time segment tree; snapshot then rollback; no path compression |

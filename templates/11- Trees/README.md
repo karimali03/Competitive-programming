@@ -16,6 +16,7 @@ Choose one snippet for each role. Several alternatives reuse names such as `LCA`
 | Best root-connected selection for each size | [Tree knapsack](<merge subtrees.cpp>) | O(nk) build, O(1) per answer, O(n) space for one run | At most `k` vertices, with result indices equal to exact size. The empty choice scores 0. A nonempty choice contains the root. The parent side draws zero vertices or a child solution containing that child. |
 | All subtree color-frequency answers | [DSU on tree](<sack.cpp>) | O(n log n) build, O(1) to read an answer, O(N) storage | Uses a global scratch bag. `build_sack(root)` starts and ends with an empty bag. Colors are scores in [0,N), including zero. Result is the sum of all colors tied for maximum frequency. |
 | Process many queries with sparse marked sets | [Virtual tree](<Virtual Tree.cpp>) | O(k log k + k · LCA) time and O(k) space for k marks, after DFS order and LCA preprocessing | Supply DFS subtree intervals [in[u],out[u]) and LCA under the same root. Returns original vertex IDs and ancestor-to-descendant arcs. Repeated marks and empty sets are allowed. |
+| Pair counting by path length, nearest marks, radius painting, or palindrome permutations | [Centroid decomposition](Centroid/README.md) | O(n log n) for the decomposition. The guide gives each variant's time and space. | Combine summaries at the first centroid that separates the endpoints. Store centroid distances for online queries. |
 
 ## Patterns to recognize
 
