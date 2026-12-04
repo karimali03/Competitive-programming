@@ -34,3 +34,7 @@ The original `stress.sh` returned success after a checker rejection and compiled
 The updated runner returns failure and preserves that seed’s artifacts. It also accepts optional count and first-seed arguments so a batch can be reproduced exactly. GNU C++17 smoke runs compiled the generator and brute from each of the 11 pre-existing `lib/` topics and piped seeds 1, 5, and 42 through them successfully. The smoke runs check that the example commands execute. The folder suites provide the differential checks.
 
 In a temporary copy, the updated runner accepted 3,000 consecutive seeds starting at 51 after applying the demo’s documented one-line fix. It also rejected the intentionally buggy demo on seed 7, stopped on a missing source and on a solution that exited with status 3, and left pre-existing local files intact.
+
+## Independent checks
+
+The integrated 128-bit CRT and floor-sum snippets independently matched Python integer arithmetic in 5,000 wide CRT systems and 5,000 floor sums. The test sampled 64-bit moduli and signed residues, and uses direct summation for the floor-sum oracle. The optimized GNU and Clang ASan/UBSan builds each passed all 10,000 cases using the actual contest preamble. [Reproduction](<Stress Testing/audit/07-wide-review.py>)
