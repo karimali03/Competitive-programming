@@ -1,3 +1,5 @@
+// Euler tour + RMQ: build/space O(n log n), query O(1).
+// add_edge(parent,child) is directed; use add_undirected for ordinary tree edges.
 struct LCA {
     int n;
     int tour_idx;
@@ -20,20 +22,24 @@ struct LCA {
         adj[u].push_back(v);
     }
 
-    void dfs(int u, int d) {
+    void add_undirected(int u,int v) { add_edge(u,v); add_edge(v,u); }
+
+    void dfs(int u, int d, int p = -1) {
         first_occurrence[u] = euler_tour.size();
         euler_tour.push_back(u);
         depth_arr.push_back(d);
 
         for (int v : adj[u]) {
-            dfs(v, d + 1);
+            if(v == p) continue;
+            dfs(v, d + 1, u);
             euler_tour.push_back(u);
             depth_arr.push_back(d);
         }
     }
 
-    void build() {
-        dfs(0, 0); // Start DFS from root 0
+    void build(int root = 0) {
+        euler_tour.clear(); depth_arr.clear();
+        dfs(root, 0);
 
         int m = euler_tour.size();
         logs.resize(m + 1);
