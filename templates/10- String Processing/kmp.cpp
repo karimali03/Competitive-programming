@@ -1,3 +1,4 @@
+// Prefix/count/search O(n) or O(pattern+text), linear space; automaton O(26*n); distinct substrings O(n^2).
 // pi[i] = longest proper prefix of s that is also suffix of s[0..i]
 // on mismatch: jump to next smaller border using pi[j-1]
 vector<int> prefix_function(const string &s){
@@ -67,20 +68,18 @@ vii prefix_function_automaton(const string &s){
 
 
 // returns all 0-based positions where pattern s occurs in text t
-// use s + '#' + t, full match when pi[i] == |s|
+// Direct KMP: no separator needed. Empty pattern matches all boundaries.
 vector<int> find_substr(const string &s, const string &t){
-    int n = s.size();
-
-    string cur = s + '#' + t;
-    auto pi = prefix_function(cur);
-
     vi ret;
-
-    for(int i = n+1; i < (int)cur.size(); i++){
-        if(pi[i] == n)
-            ret.push_back(i - 2*n);
+    int n=s.size();
+    if(n==0){ ret.resize(t.size()+1); iota(ret.begin(),ret.end(),0); return ret; }
+    auto pi=prefix_function(s);
+    int j=0;
+    for(int i=0;i<(int)t.size();i++){
+        while(j && t[i]!=s[j]) j=pi[j-1];
+        if(t[i]==s[j]) j++;
+        if(j==n){ ret.push_back(i-n+1); j=pi[j-1]; }
     }
-
     return ret;
 }
 
