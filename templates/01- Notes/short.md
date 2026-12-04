@@ -1,13 +1,13 @@
-CORE QUESTIONS
------------------
+# Contest checklist
+
+## Core questions
 - What’s Given vs. What’s Required?
 - Try 5 sample inputs manually.
 - Analyze constraints:
   - Any fake bounds?
   - Constant behavior after point?
   - What complexity is allowed?
-INVESTIGATION FLOW
-----------------------
+## Investigation flow
 1. Recognize Domain:
    Graph / DP / Math / String / Geometry?
    
@@ -45,8 +45,7 @@ INVESTIGATION FLOW
 11. Rank Ideas:
     - Feasibility > Simplicity > Speed
 
-⚙️ TOOLBOX
------------
+## Toolbox
 🔁 Dynamic Programming
 - State definition
 - Transitions
@@ -80,5 +79,3 @@ INVESTIGATION FLOW
 - GCD / LCM / Modulo / Power
 - Matrix Exponentiation
 - Combinatorics / Inclusion-Exclusion
-
-===============================

@@ -1,3 +1,5 @@
+# Problem-solving notes
+
 PROBLEM ANALYSIS & INPUT UNDERSTANDING
 1. Problem Statement
 - Read carefully and slowly.
@@ -24,26 +26,15 @@ PROBLEM ANALYSIS & INPUT UNDERSTANDING
     - symmetries : You can reduce work by solving just one side and reflecting the result.  
 
 4. Constraint-Based Complexity Guidelines
-| Max N     | Target Complexity | Techniques                                   |
-|-----------|-------------------|----------------------------------------------|
-| 1e18      | O(log N)          | Binary/Ternary Search, Matrix Expo, DSU Ops  |
-| 1e8       | O(N)              | Prefix Sum, Greedy, Two Pointers             |
-| 4e7       | O(N log N)        | Sort, Binary Search, Segment Tree, D&C       |
-| 1e4       | O(N^2)            | DP, Ad-hoc, Greedy                           |
-| 500       | O(N^3)            | Matrix Ops, 3D DP, Floyd-Warshall            |
-| 90        | O(N^4)            | Heavy pruning needed                         |
-| 50        | ~Exponential      | Smart brute-force, Pruned Recursion          |
-| 40        | O(2^(N/2))        | Meet in the Middle                           |
-| 20        | O(2^N)            | Backtracking, Bitmask DP                     |
-| 11        | O(N!)             | Permutations, Orderings                      |
+- Estimate the total work across test cases and check the memory bound. See the [complexity budget](tips.md#phase-2-complexity-budget).
 
 5. Fake Constraints (Trap Cases)
 - Large bounds may be fake; real logic may collapse quickly.
 - Example: rightmost digit of n! is 0 for all n ≥ 5.
 - Some functions become constant after a point.
   - Example: F(n) for n ≥ 20 → constant → brute small n.
-- GCD sets often contain ≤ 30 distinct values.
-NVESTIGATE THE PROBLEM
+- For a fixed right endpoint, the distinct subarray GCDs form a divisibility chain. Every strict decrease among positive GCDs at least halves the value, so there are O(log A) distinct positive values when inputs have magnitude at most A.
+INVESTIGATE THE PROBLEM
 
 1. Solution Space Analysis
 - What is the type of problem? (Optimization, Decision, Counting…)
@@ -205,8 +196,8 @@ BIG ORDER — OPTIMIZING AND SIMPLIFYING
   - Given Y = F(X), deduce X if function is monotonic/searchable.
 
 8. Property Reversal Tricks
-- MinSum = TotalSum – MaxSubSum
-- Subsets with value X = Total subsets – Subsets without X
+- Minimize the sum of kept elements by maximizing the sum of removed elements with the complementary constraints.
+- Count subsets containing a chosen value by subtracting the subsets that omit it.
 - P(X) = 1 – P(not X)
 
 OPTIMIZATION
@@ -290,7 +281,7 @@ DATA STRUCTURES
 
 GRAPH ALGORITHMS
 -----------------
-- MST: Kruskal / Prime
+- MST: Kruskal / Prim
 - Dijkstra / Topological
 - Convex Hull / Floyd
 - Max Flow / Min Cut
