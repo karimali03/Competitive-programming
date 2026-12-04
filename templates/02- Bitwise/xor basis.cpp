@@ -1,3 +1,4 @@
+// insert/canMake/maxXor/minXor O(B), space O(B), B=63.
 // XOR linear basis for nonnegative ll values.
 // Use it for subset-XOR reachability, maximum XOR, and dependency detection.
 struct XorBasis {
@@ -65,5 +66,10 @@ struct XorBasis {
     ll distinctValueCount() const {
         if (rankValue >= 63) return LLONG_MAX;
         return 1LL << rankValue;
+    }
+    ll minXor(ll start=0) const {
+        assert(start>=0);
+        for(int i=BITS-1;i>=0;i--) start=min(start,start^basis[i]);
+        return start;
     }
 };
