@@ -59,13 +59,15 @@ ll inverseGrayCode(ll gray) {
 }
 
 // Smallest unsigned 64-bit value greater than x with the same popcount.
-// Returns nullopt if no such value exists. O(1) time and space.
-optional<unsigned long long> nextSamePopcount(unsigned long long x) {
-    if (x == 0) return nullopt;
+// Writes the result to next and returns true, or returns false if absent.
+// O(1) time and space.
+bool nextSamePopcount(unsigned long long x, unsigned long long& next) {
+    if (x == 0) return false;
     unsigned long long lowest = x & -x;
     unsigned long long carry = x + lowest;
-    if (carry == 0) return nullopt;
-    return carry | (((carry ^ x) >> 2) / lowest);
+    if (carry == 0) return false;
+    next = carry | (((carry ^ x) >> 2) / lowest);
+    return true;
 }
 
 /*

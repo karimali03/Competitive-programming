@@ -1,6 +1,7 @@
 struct NimResult {
-    bool winning;
-    optional<pair<int,uint64_t>> move;
+    bool winning = false;
+    bool has_move = false;
+    pair<int,uint64_t> move{};
 };
 
 // Remove any positive number of stones from one pile. Zero piles are allowed.
@@ -21,17 +22,17 @@ NimResult nim(const vector<uint64_t>& piles, bool misere = false) {
         }
     }
     if (misere && large == 0) {
-        if (ones % 2) return {false, nullopt};
-        if (ones == 0) return {true, nullopt};
-        return {true, pair<int,uint64_t>{last_one, 0}};
+        if (ones % 2) return {};
+        if (ones == 0) return {true, false, {}};
+        return {true, true, {last_one, 0}};
     }
     if (misere && large == 1)
-        return {true, pair<int,uint64_t>{last_large, 1 - ones % 2}};
-    if (total == 0) return {false, nullopt};
+        return {true, true, {last_large, 1 - ones % 2}};
+    if (total == 0) return {};
 
     for (int i = 0; i < (int)piles.size(); ++i) {
         uint64_t next = piles[i] ^ total;
-        if (next < piles[i]) return {true, pair<int,uint64_t>{i, next}};
+        if (next < piles[i]) return {true, true, {i, next}};
     }
-    return {false, nullopt};
+    return {};
 }

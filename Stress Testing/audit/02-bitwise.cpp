@@ -43,7 +43,7 @@ __int128 totalBitReference(ll n) {
     return (__int128)bits * (half / 2) + (n - half + 1) + totalBitReference(n - half);
 }
 
-optional<ull> nextMaskReference(ull mask) {
+ull nextMaskReference(ull mask) {
     bitset<64> bits(mask);
     for (size_t i = 0; i + 1 < bits.size(); ++i) {
         if (!bits[i] || bits[i + 1]) continue;
@@ -53,7 +53,7 @@ optional<ull> nextMaskReference(ull mask) {
         bits[i + 1] = true;
         return bits.to_ullong();
     }
-    return nullopt;
+    return 0;
 }
 
 void checkOperations() {
@@ -234,11 +234,13 @@ void checkSubmasks() {
     for (size_t i = 0; i < cycle.size(); ++i) cycle[i] = grayCode(i);
     CHECK(brute::isGrayB(cycle, bits));
     ull full = generator::rng();
-    CHECK(nextSamePopcount(full) == nextMaskReference(full));
+    ull expected_next = nextMaskReference(full), next = full;
+    CHECK(nextSamePopcount(full, next) == (expected_next != 0)
+          && next == (expected_next ? expected_next : full));
     ll small = generator::rnd(0, 2047);
     ll ref = brute::nextSamePopB(small);
-    if (ref < 0) CHECK(!nextSamePopcount(small));
-    else CHECK(nextSamePopcount(small) == (ull)ref);
+    if (ref < 0) CHECK(!nextSamePopcount(small, next));
+    else CHECK(nextSamePopcount(small, next) && next == (ull)ref);
 }
 
 void checkCountAndXor() {
@@ -303,11 +305,12 @@ void checkBoundaries() {
     CHECK(countSubmasksAtMostExact(LLONG_MAX, LLONG_MAX - 1) == (1ULL << 63) - 1);
     CHECK(countSubmasksAtMostExact(1LL << 62, 3) == 1);
     CHECK(countSubmasksAtMostExact(0, 0) == 1);
-    CHECK(nextSamePopcount(1ULL << 62) == 1ULL << 63);
-    CHECK(!nextSamePopcount(1ULL << 63));
-    CHECK(!nextSamePopcount(ULLONG_MAX));
-    CHECK(!nextSamePopcount(0));
-    CHECK(!nextSamePopcount(ULLONG_MAX - 1));
+    ull next;
+    CHECK(nextSamePopcount(1ULL << 62, next) && next == 1ULL << 63);
+    CHECK(!nextSamePopcount(1ULL << 63, next) && next == 1ULL << 63);
+    CHECK(!nextSamePopcount(ULLONG_MAX, next) && next == 1ULL << 63);
+    CHECK(!nextSamePopcount(0, next) && next == 1ULL << 63);
+    CHECK(!nextSamePopcount(ULLONG_MAX - 1, next) && next == 1ULL << 63);
     CHECK(inverseGrayCode(grayCode(LLONG_MAX)) == LLONG_MAX);
     CHECK(xorFromZero(LLONG_MAX) == 0);
     CHECK(singleNumberTwice({LLONG_MIN, LLONG_MAX, LLONG_MAX}) == LLONG_MIN);

@@ -251,14 +251,17 @@ void order_and_compression() {
         }
         if (op == 3) {
             CHECK(t.find_by_order(x-1) == brute::msKth(a,x));
-            CHECK(t.kth(x-1) == brute::msKth(a,x));
+            int value = 17;
+            bool valid = 1 <= x && (size_t)x <= a.size();
+            CHECK(t.kth(x-1, value) == valid && value == (valid ? brute::msKth(a,x) : 17));
         }
         if (op == 4) {
             CHECK(t.order_of_key(x-8) == brute::msCountLess(a,x-8));
             CHECK(unique.order_of_key(x-8) == distance(keys.begin(),keys.lower_bound(x-8)));
         }
         CHECK(t.size() == (int)a.size());
-        CHECK(!t.kth(-1) && !t.kth(t.size()));
+        int invalid = 17;
+        CHECK(!t.kth(-1, invalid) && !t.kth(t.size(), invalid) && invalid == 17);
         CHECK((vector<int>(all(unique)) == vector<int>(all(keys))));
     }
     t.clear();
@@ -312,7 +315,9 @@ void rope_and_lines() {
     vector<long long> xs;
     for (int x : gen::randVec(rnd(1,20),-8,8)) xs.push_back(x);
     LiChaoTree tree(xs);
-    CHECK(!tree.query(xs[0]) && !tree.best_line(200));
+    __int128 value = 17;
+    LiChaoTree::Line line{0, 0, -1};
+    CHECK(!tree.query(xs[0], value) && value == 17 && !tree.best_line(200, line) && line.id == -1);
     auto lines = gen::randLines(rnd(1,22),-300,300);
     vector<pair<long long,long long>> inserted;
     for (int i = 0; i < (int)lines.size(); ++i) {
@@ -320,16 +325,15 @@ void rope_and_lines() {
         tree.add_line({m,b,i});
         inserted.push_back({m,b});
         long long x = xs[rnd(0,xs.size()-1)];
-        auto line = tree.best_line(x);
-        CHECK(line && 0 <= line->id && line->id <= i);
-        CHECK((lines[line->id] == pair<long long,long long>{line->m,line->b}));
-        CHECK(line->at(x) == brute::maxLineAt(inserted,x));
-        CHECK(tree.query(x) == brute::maxLineAt(inserted,x));
+        CHECK(tree.best_line(x, line) && 0 <= line.id && line.id <= i);
+        CHECK((lines[line.id] == pair<long long,long long>{line.m,line.b}));
+        CHECK(line.at(x) == brute::maxLineAt(inserted,x));
+        CHECK(tree.query(x, value) && value == brute::maxLineAt(inserted,x));
     }
     tree.init({LLONG_MIN,LLONG_MAX});
     tree.add_line({LLONG_MIN,LLONG_MAX,21});
-    CHECK(tree.query(LLONG_MIN) == (__int128(LLONG_MIN)*LLONG_MIN+LLONG_MAX));
-    CHECK(tree.query(LLONG_MAX) == (__int128(LLONG_MIN)*LLONG_MAX+LLONG_MAX));
+    CHECK(tree.query(LLONG_MIN, value) && value == (__int128(LLONG_MIN)*LLONG_MIN+LLONG_MAX));
+    CHECK(tree.query(LLONG_MAX, value) && value == (__int128(LLONG_MIN)*LLONG_MAX+LLONG_MAX));
 }
 
 void regressions() {
@@ -381,12 +385,13 @@ void large_tests() {
     LiChaoTree t(xs);
     for (int i = 0; i < n; ++i) t.add_line({2*i,-1LL*i*i,i});
     for (int i = 0; i < n; ++i) {
-        auto line = t.best_line(i);
-        CHECK(line && line->id == i && line->at(i) == 1LL*i*i);
+        LiChaoTree::Line line;
+        CHECK(t.best_line(i, line) && line.id == i && line.at(i) == 1LL*i*i);
     }
     t.init(vector<long long>(n, 42));
     CHECK(t.xs.size() == 1 && t.xs.capacity() < 16);
-    CHECK(t.tree.size() == 4 && t.tree.capacity() < 32 && !t.query(42));
+    __int128 absent = 17;
+    CHECK(t.tree.size() == 4 && t.tree.capacity() < 32 && !t.query(42, absent) && absent == 17);
     compress ranks(vector<int>(n, 42));
     CHECK(ranks.org.size() == 1 && ranks.org.capacity() < 16 && ranks.idx(42) == 0);
 

@@ -1,7 +1,7 @@
 // Normal play on a directed graph. Edges must use valid 0-based vertex IDs.
 // O(V+E) time, O(V) extra space.
-// Returns nullopt on a cycle, or one Grundy value per vertex on a DAG.
-optional<vector<int>> dag_grundy(const vector<vector<int>>& adj) {
+// Returns false on a cycle. On success, writes one Grundy value per vertex.
+bool dag_grundy(const vector<vector<int>>& adj, vector<int>& grundy) {
     int n = adj.size();
     vector<int> indegree(n), order, g(n);
     for (const auto& edges : adj)
@@ -11,7 +11,7 @@ optional<vector<int>> dag_grundy(const vector<vector<int>>& adj) {
     for (size_t i = 0; i < order.size(); ++i)
         for (int v : adj[order[i]])
             if (--indegree[v] == 0) order.push_back(v);
-    if (order.size() != adj.size()) return nullopt;
+    if (order.size() != adj.size()) return false;
 
     vector<int> seen(adj.size() + 1, -1);
     for (auto it = order.rbegin(); it != order.rend(); ++it) {
@@ -20,25 +20,30 @@ optional<vector<int>> dag_grundy(const vector<vector<int>>& adj) {
         for (int v : adj[u]) seen[g[v]] = u;
         while (seen[g[u]] == u) ++g[u];
     }
-    return g;
+    grundy = std::move(g);
+    return true;
 }
 
-// Independent tokens on the same DAG, with g from dag_grundy(adj).
-// Returns {token index, destination vertex}, or nullopt on a losing position.
+// Independent tokens on the same DAG, with g filled by dag_grundy.
+// Writes {token index, destination vertex}, or returns false on a losing position.
 // O(number of tokens + outdegree of the chosen token's vertex), O(1) space.
-optional<pair<int,int>> dag_grundy_move(const vector<vector<int>>& adj,
-        const vector<int>& g, const vector<int>& tokens) {
+bool dag_grundy_move(const vector<vector<int>>& adj, const vector<int>& g,
+        const vector<int>& tokens, pair<int,int>& move) {
     int total = 0;
     for (int u : tokens) total ^= g[u];
-    if (!total) return nullopt;
+    if (!total) return false;
 
     for (int i = 0; i < (int)tokens.size(); ++i) {
         int u = tokens[i], target = total ^ g[u];
         if (target >= g[u]) continue;
-        for (int v : adj[u])
-            if (g[v] == target) return pair<int,int>{i, v};
+        for (int v : adj[u]) {
+            if (g[v] == target) {
+                move = {i, v};
+                return true;
+            }
+        }
     }
-    return nullopt;
+    return false;
 }
 
 // Remove any allowed positive amount from a heap. Returns g[0..n].

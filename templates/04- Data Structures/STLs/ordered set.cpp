@@ -32,14 +32,17 @@ struct ordered_multiset {
     }
 
     // Select the 0-based rank, while allowing -1 as an ordinary key.
-    optional<int> kth(int k) const {
-        if (k < 0 || size_t(k) >= t.size()) return nullopt;
-        return t.find_by_order(k)->first;
+    bool kth(int k, int& value) const {
+        if (k < 0 || size_t(k) >= t.size()) return false;
+        value = t.find_by_order(k)->first;
+        return true;
     }
 
     // Compatibility wrapper. Prefer kth when -1 is a valid key.
     int find_by_order(int k) const {
-        return kth(k).value_or(-1);
+        int value = -1;
+        kth(k, value);
+        return value;
     }
 
     int size() const { return t.size(); }

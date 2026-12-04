@@ -16,7 +16,7 @@ My C++ library for ICPC and Codeforces: algorithm templates organized by topic, 
 
 ## Templates
 
-The snippets use ordinary functions and structs with explicit types. Standard library containers and typed callbacks keep their usual C++ syntax.
+The snippets use ordinary functions and structs with explicit types. Standard library containers and typed callbacks keep their usual C++ syntax. Results that can be absent use a `bool` return with an output parameter or a result struct with a success flag.
 
 | # | Topic | Highlights |
 |---|---|---|

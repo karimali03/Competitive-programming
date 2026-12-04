@@ -51,11 +51,12 @@ void test_binary_and_inversions(const vector<int32_t> &small) {
 
     const int lo = numeric_limits<int>::min(), hi = numeric_limits<int>::max();
     int pivot = rnd(-10000,10000);
-    CHECK(first_true(lo,hi,[&](int x) { return x >= pivot; }) == pivot);
-    CHECK(first_true(lo,hi,[&](int x) { return x == hi; }) == hi);
-    CHECK(first_true(lo,hi,[&](int x) { return x != lo; }) == lo+1);
-    CHECK(!first_true(lo,hi,[](int) { return false; }));
-    CHECK(!first_true(1,0,[](int) { return true; }));
+    int answer;
+    CHECK(first_true(lo,hi,[&](int x) { return x >= pivot; },answer) && answer == pivot);
+    CHECK(first_true(lo,hi,[&](int x) { return x == hi; },answer) && answer == hi);
+    CHECK(first_true(lo,hi,[&](int x) { return x != lo; },answer) && answer == lo+1);
+    CHECK(!first_true(lo,hi,[](int) { return false; },answer) && answer == lo+1);
+    CHECK(!first_true(1,0,[](int) { return true; },answer) && answer == lo+1);
 }
 
 void test_ordering(int n) {
@@ -118,20 +119,25 @@ void test_windows_and_pbs(const vector<int32_t> &small) {
     CHECK(circular_two_pointer(ring,n,need) == best);
 
     vector<array<int,3>> queries;
-    vector<optional<int>> wanted;
+    vector<pair<bool,int>> wanted;
     for (int i = 0; i < 24; ++i) {
         int l = rnd(-1,n), r = rnd(l,n), k = rnd(0,r-l+2);
         queries.push_back({l,r,k});
         if (l >= 0 && r < n && 1 <= k && k <= r-l+1)
-            wanted.emplace_back(ranges::kthInRange(one_based,l+1,r+1,r-l+2-k));
-        else wanted.emplace_back(nullopt);
+            wanted.emplace_back(true,ranges::kthInRange(one_based,l+1,r+1,r-l+2-k));
+        else wanted.emplace_back(false,0);
     }
     queries.push_back({1,0,1});
-    wanted.emplace_back(nullopt);
-    CHECK(parallel_kth_largest(a,queries) == wanted);
+    wanted.emplace_back(false,0);
+    auto matches = [](const KthLargestResult& got, const pair<bool,int>& expected) {
+        return got.found == expected.first && (!got.found || got.value == expected.second);
+    };
+    auto actual = parallel_kth_largest(a,queries);
+    CHECK(equal(all(actual),all(wanted),matches));
     reverse(all(queries));
     reverse(all(wanted));
-    CHECK(parallel_kth_largest(a,queries) == wanted);
+    actual = parallel_kth_largest(a,queries);
+    CHECK(equal(all(actual),all(wanted),matches));
 }
 
 void test_ternary() {
@@ -171,7 +177,8 @@ void capacity_cases() {
     vector<array<int,3>> queries;
     for (int i = 0; i < n; ++i) queries.push_back({i/2,n-1-i/2,1+i%(n-i/2*2)});
     auto results = parallel_kth_largest(v,queries);
-    for (int i = 0; i < n; ++i) CHECK(results[i] == v[queries[i][0]+queries[i][2]-1]);
+    for (int i = 0; i < n; ++i)
+        CHECK(results[i].found && results[i].value == v[queries[i][0]+queries[i][2]-1]);
 
     const int lo = numeric_limits<int>::min(), hi = numeric_limits<int>::max();
     CHECK(ternary_search(lo,hi) == hi);

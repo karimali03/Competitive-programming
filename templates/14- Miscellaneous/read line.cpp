@@ -3,15 +3,15 @@ void discard_line_remainder(istream &in = cin) {
     in.ignore(numeric_limits<streamsize>::max(), '\n');
 }
 
-// Read exactly one line. EOF -> nullopt, blank line -> empty vector.
+// Read exactly one line. Return false if getline fails. A blank line is an empty record.
 // Read the integer prefix using formatted extraction. O(line length)
 // time and space for the line and parsed values.
-optional<vector<int>> read_integer_line(istream &in = cin) {
+bool read_integer_line(vector<int>& numbers, istream &in = cin) {
     string line;
-    if (!getline(in, line)) return nullopt;
+    if (!getline(in, line)) return false;
     istringstream ss(line);
     int num;
-    vector<int> numbers;
+    numbers.clear();
     while (ss >> num) numbers.push_back(num);
-    return numbers;
+    return true;
 }

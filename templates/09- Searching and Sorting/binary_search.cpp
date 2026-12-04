@@ -16,16 +16,17 @@ int lower_bound(vector<int>& v, int start, int end, int val) {
     return l;
 }
 
-// First true integer in the closed range [lo,hi], or nullopt if absent.
+// Write the first true integer in [lo,hi] to answer. Return false if absent.
 // ok must change from false to true at most once. O(log(width+1)) predicate calls.
-optional<int> first_true(int lo, int hi, const function<bool(int)>& ok) {
-    if (lo > hi || !ok(hi)) return nullopt;
+bool first_true(int lo, int hi, const function<bool(int)>& ok, int& answer) {
+    if (lo > hi || !ok(hi)) return false;
     while (lo < hi) {
         int mid = (__int128)lo + ((__int128)hi - lo) / 2;
         if (ok(mid)) hi = mid;
         else lo = mid + 1;
     }
-    return lo;
+    answer = lo;
+    return true;
 }
 
 int upper_bound(vector<int>& v, int start, int end, int val) {

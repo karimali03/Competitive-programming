@@ -4,11 +4,11 @@ Copy one snippet below the contest preamble, then place calls inside `solve()`. 
 
 | Need | Template | Time / space | Contract |
 | --- | --- | --- | --- |
-| Locate a value or monotone boundary | [Binary search](binary_search.cpp) | O(log(m+1)) time, O(1) space | `lower_bound` gives first value ≥ x and `upper_bound` gives first > x in sorted `[start,end)`. Both return `end` when absent. `first_true` checks an inclusive integer domain of width m, returning `nullopt` when absent. |
+| Locate a value or monotone boundary | [Binary search](binary_search.cpp) | O(log(m+1)) time, O(1) space | `lower_bound` gives first value ≥ x and `upper_bound` gives first > x in sorted `[start,end)`. Both return `end` when absent. `first_true(lo, hi, feasible, answer)` checks a closed integer range and returns true if it writes the first feasible value. |
 | Count crossed pairs or adjacent swaps | [Inversions](<count inversions.cpp>) | O(m log(m+1)) time, O(m) extra space | `countInversions` returns a 64-bit count and sorts the inclusive subrange in place. Equal values never count. A reversed or empty range gives zero. |
 | Sort letters with a known alphabet | [Counting sort](<count sort.cpp>) | O(n + 26) time, O(26) extra space beyond output | `count_sort` returns a sorted copy of lowercase ASCII letters. Empty input gives an empty string. |
 | Sort by several keys or choose a priority | [Comparators](custom_sort.cpp) | O(1) per comparison, O(n log(n+1)) to sort, O(log(n+1)) per heap or tree update | Pair examples compare first key, then second. `node` gives a heap with smallest distance at top. |
-| kth largest in many static ranges | [Parallel binary search](<parallel binary search.cpp>) | O(n log(n+1)) sort, O((n+q) log²(n+1)) total for n ≥ 1, O(n+q) extra space | Batch of `{l,r,k}` with inclusive array indices and 1-based k. Repeated values count separately. Invalid ranges and ranks return `nullopt`. An empty array is handled in O(q). |
+| kth largest in many static ranges | [Parallel binary search](<parallel binary search.cpp>) | O(n log(n+1)) sort, O((n+q) log²(n+1)) total for n ≥ 1, O(n+q) extra space | Batch of `{l,r,k}` with inclusive array indices and 1-based k. Repeated values count separately. Check each result's `found` flag before reading `value`. An empty array is handled in O(q). |
 | Find a peak in a unimodal objective | [Ternary search](ternary_search.cpp) | O(log(m+1)) integer evaluations or a fixed real iteration budget, O(1) extra space | Climb and descent must be strict outside any flat maximum. Both new helpers return a maximizing point, approximately in the real case. The old integer wrapper returns a point and the real wrapper returns the objective value. |
 | Count distinct-bounded subarrays or minimize circular length | [Two pointers](two_pointers.cpp) | O(n log(d+1)) time and O(d) space for distinct-bounded counts, where d is the smaller of the limit and distinct count. O(M) time and O(1) extra space for the circle. | `atMostK` counts nonempty subarrays and returns zero for k ≤ 0. `circular_two_pointer` expects `cnt[1..M]` nonnegative, returns zero for NEED ≤ 0, and returns −1 when impossible. |
 
@@ -23,7 +23,8 @@ Copy one snippet below the contest preamble, then place calls inside `solve()`. 
 
 ```cpp
 auto answers = parallel_kth_largest(a, {{0, 5, 2}});
-auto first = first_true(0LL, upper, feasible);
+int first;
+if (first_true(0LL, upper, feasible, first)) cout << first << '\n';
 auto best = ternary_argmax_int(0LL, limit, objective);
 ```
 

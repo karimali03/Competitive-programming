@@ -99,18 +99,18 @@ long long brute_adjustment(const vector<long long> &a, long long step, bool up) 
 }
 
 void check_adjustment(const vector<long long> &a, long long step, bool up) {
-    auto got = up ? increase_for_min_rise(a, step) : decrease_for_max_rise(a, step);
-    CHECK(got.has_value());
-    CHECK(got->values.size() == a.size());
-    CHECK(got->cost == brute_adjustment(a, step, up));
+    DirectionalAdjustment got;
+    CHECK(up ? increase_for_min_rise(a, step, got) : decrease_for_max_rise(a, step, got));
+    CHECK(got.values.size() == a.size());
+    CHECK(got.cost == brute_adjustment(a, step, up));
     __int128 sum = 0;
     for (size_t i = 0; i < a.size(); i++) {
-        long long x = got->values[i];
+        long long x = got.values[i];
         CHECK(up ? x >= a[i] : x <= a[i]);
         sum += abs(x - a[i]);
-        if (i) CHECK(up ? x >= got->values[i-1] + step : x <= got->values[i-1] + step);
+        if (i) CHECK(up ? x >= got.values[i-1] + step : x <= got.values[i-1] + step);
     }
-    CHECK(sum == got->cost);
+    CHECK(sum == got.cost);
 }
 
 void check_grid() {
@@ -145,16 +145,15 @@ void check_boundary_cases() {
                      numeric_limits<int>::max()}, true, 2);
     check_partition({numeric_limits<int>::min(), numeric_limits<int>::min(),
                      numeric_limits<int>::max()}, false, 1);
-    CHECK(decrease_for_max_rise({LLONG_MAX, LLONG_MAX}, 1)->cost == 0);
-    CHECK(increase_for_min_rise({LLONG_MIN, LLONG_MIN}, -1)->cost == 0);
-    CHECK(!decrease_for_max_rise({LLONG_MIN, 0}, -1));
-    CHECK(!increase_for_min_rise({LLONG_MAX, 0}, 1));
-    auto down = decrease_for_max_rise({LLONG_MIN, LLONG_MAX}, 0);
-    CHECK(down && down->values[1] == LLONG_MIN);
-    CHECK(down->cost == (__int128)LLONG_MAX - LLONG_MIN);
-    auto up = increase_for_min_rise({LLONG_MAX, LLONG_MIN}, 0);
-    CHECK(up && up->values[1] == LLONG_MAX);
-    CHECK(up->cost == (__int128)LLONG_MAX - LLONG_MIN);
+    DirectionalAdjustment result;
+    CHECK(decrease_for_max_rise({LLONG_MAX, LLONG_MAX}, 1, result) && result.cost == 0);
+    CHECK(increase_for_min_rise({LLONG_MIN, LLONG_MIN}, -1, result) && result.cost == 0);
+    CHECK(!decrease_for_max_rise({LLONG_MIN, 0}, -1, result) && result.cost == 0);
+    CHECK(!increase_for_min_rise({LLONG_MAX, 0}, 1, result) && result.values.back() == LLONG_MIN);
+    CHECK(decrease_for_max_rise({LLONG_MIN, LLONG_MAX}, 0, result) && result.values[1] == LLONG_MIN);
+    CHECK(result.cost == (__int128)LLONG_MAX - LLONG_MIN);
+    CHECK(increase_for_min_rise({LLONG_MAX, LLONG_MIN}, 0, result) && result.values[1] == LLONG_MAX);
+    CHECK(result.cost == (__int128)LLONG_MAX - LLONG_MIN);
 
     using P = pair<int32_t,int32_t>;
     vector<P> edges{{1,3},{2,3},{3,4},{3,5}}, direct, closure;
@@ -171,8 +170,8 @@ void check_boundary_cases() {
     iota(a.rbegin(), a.rend(), 0);
     check_partition(a, true, n);
     vector<long long> flat(n, 2000000);
-    auto big = decrease_for_max_rise(flat, -10);
-    CHECK(big && big->values.back() == 10 && big->cost == (__int128)5*n*(n-1));
+    CHECK(decrease_for_max_rise(flat, -10, result) &&
+          result.values.back() == 10 && result.cost == (__int128)5*n*(n-1));
 }
 
 signed main() {

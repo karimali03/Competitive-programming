@@ -3,12 +3,12 @@
 | Problem pattern | Template | Build and space | Query or result |
 | --- | --- | --- | --- |
 | Remove from one arbitrary pile | [Nim](Nim.cpp) | No preprocessing, O(1) extra space | O(p) for p piles. `nim(piles, misere)` reports the winner and one winning move as `{0-based pile, new size}` when available. Sizes are unsigned 64-bit integers. |
-| Move one token along a directed edge | [Sprague–Grundy](Sprague-Grundy.cpp) | `dag_grundy(adj)` takes O(V+E) time and O(V) extra space | O(1) per vertex to read `g[u]`. Vertices and edges use 0-based IDs. An empty graph returns an empty vector. A cyclic graph returns `nullopt`. |
-| Move one of several independent tokens | [Sprague–Grundy](Sprague-Grundy.cpp) | Reuse the Grundy values from the same graph | O(k+d) time and O(1) extra space for `dag_grundy_move(adj,g,tokens)`, where k is the token count and d is the selected vertex's outdegree, or zero on a loss. The witness is `{0-based token index, destination vertex}`. |
+| Move one token along a directed edge | [Sprague–Grundy](Sprague-Grundy.cpp) | `dag_grundy(adj, g)` takes O(V+E) time and O(V) extra space | O(1) per vertex to read `g[u]`. Vertices and edges use 0-based IDs. An empty graph clears `g` on success. A cyclic graph returns false. |
+| Move one of several independent tokens | [Sprague–Grundy](Sprague-Grundy.cpp) | Reuse the Grundy values from the same graph | O(k+d) time and O(1) extra space for `dag_grundy_move(adj, g, tokens, move)`, where k is the token count and d is the selected vertex's outdegree, or zero on a loss. A true return means `move` contains `{0-based token index, destination vertex}`. |
 | Remove an amount from a fixed list | [Sprague–Grundy](Sprague-Grundy.cpp) | `subtraction_grundy(n,takes)` takes O((n+1)(k+1)) time and O(n+k+1) space for k allowed amounts | O(1) for any heap size from 0 to n. Takes must be strictly positive. Empty and duplicate move lists are valid. XOR the values for independent heaps. |
 | Prove the second player cannot force a win | [Strategy stealing](<Strategy-Stealing Argument.cpp>) | Static proof note | For symmetric finite games, prove the stolen responses remain legal and retain their outcome. See the Chomp example. |
 
-Both code snippets use the [contest preamble](<../01- Notes/main.cpp>). `nim({1,2})` returns a win with `{1,1}` as its witness. On a terminal misère position `nim({}, true)` reports a win without a move, because there is no move to make.
+Both code snippets use the [contest preamble](<../01- Notes/main.cpp>). Check `has_move` before reading `move`. For example, `nim({1,2})` reports a win with `{1,1}` as its witness. The terminal misère position `nim({}, true)` reports a win with `has_move == false`.
 
 ## Problem-solving patterns
 

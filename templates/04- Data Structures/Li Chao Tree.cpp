@@ -8,8 +8,13 @@ struct LiChaoTree {
         __int128 at(long long x) const { return (__int128)m * x + b; }
     };
 
+    struct Node {
+        Line line{};
+        bool used = false;
+    };
+
     vector<long long> xs;
-    vector<optional<Line>> tree;
+    vector<Node> tree;
 
     LiChaoTree(vector<long long> points = {}) { init(std::move(points)); }
 
@@ -18,20 +23,20 @@ struct LiChaoTree {
         sort(all(points));
         auto last = unique(all(points));
         xs = vector<long long>(points.begin(), last);
-        tree = vector<optional<Line>>(4 * xs.size());
+        tree = vector<Node>(4 * xs.size());
     }
 
     void add(Line line, int u, int l, int r) {
-        auto &cur = tree[u];
-        if (!cur) {
-            cur = line;
+        Node &cur = tree[u];
+        if (!cur.used) {
+            cur = {line, true};
             return;
         }
 
         int mid = l + (r - l) / 2;
-        bool left_better = line.at(xs[l]) > cur->at(xs[l]);
-        bool mid_better = line.at(xs[mid]) > cur->at(xs[mid]);
-        if (mid_better) swap(line, *cur);
+        bool left_better = line.at(xs[l]) > cur.line.at(xs[l]);
+        bool mid_better = line.at(xs[mid]) > cur.line.at(xs[mid]);
+        if (mid_better) swap(line, cur.line);
         if (l == r) return;
 
         if (left_better != mid_better) add(line, 2*u, l, mid);
@@ -43,17 +48,17 @@ struct LiChaoTree {
         if (!xs.empty()) add(line, 1, 0, xs.size() - 1);
     }
 
-    // O(log d). Returns one maximizing line, with arbitrary ties.
-    // Returns nullopt if x was omitted from init or no line has been added.
-    optional<Line> best_line(long long x) const {
+    // O(log d). Writes one maximizing line, with arbitrary ties.
+    // Returns false if x was omitted from init or the tree has no lines.
+    bool best_line(long long x, Line& best) const {
         auto it = lower_bound(all(xs), x);
-        if (it == xs.end() || *it != x) return nullopt;
+        if (it == xs.end() || *it != x || !tree[1].used) return false;
 
         int k = it - xs.begin();
         int l = 0, r = xs.size()-1, u = 1;
-        optional<Line> best;
-        while (tree[u]) {
-            if (!best || tree[u]->at(x) > best->at(x)) best = tree[u];
+        best = tree[1].line;
+        while (tree[u].used) {
+            if (tree[u].line.at(x) > best.at(x)) best = tree[u].line;
             if (l == r) break;
 
             int mid = l + (r - l) / 2;
@@ -65,12 +70,13 @@ struct LiChaoTree {
                 u = 2*u+1;
             }
         }
-        return best;
+        return true;
     }
 
-    optional<__int128> query(long long x) const {
-        auto best = best_line(x);
-        if (!best) return nullopt;
-        return best->at(x);
+    bool query(long long x, __int128& value) const {
+        Line best;
+        if (!best_line(x, best)) return false;
+        value = best.at(x);
+        return true;
     }
 };

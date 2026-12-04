@@ -128,8 +128,9 @@ void check_helpers() {
         line += (i % 2 ? "  " : "\t") + to_string(value);
     }
     istringstream input(line + "\n");
-    CHECK(read_integer_line(input) == parsed);
-    CHECK(!read_integer_line(input));
+    vi record;
+    CHECK(read_integer_line(record, input) && record == parsed);
+    CHECK(!read_integer_line(record, input) && record == parsed);
 }
 
 void check_boundaries() {
@@ -163,10 +164,11 @@ void check_boundaries() {
     input >> label;
     discard_line_remainder(input);
     CHECK(label == 20);
-    CHECK(read_integer_line(input) == vi{});
-    CHECK(read_integer_line(input) == vi{1, -2});
-    CHECK(read_integer_line(input) == vi{12});
-    CHECK(!read_integer_line(input));
+    vi record{17};
+    CHECK(read_integer_line(record, input) && record.empty());
+    CHECK(read_integer_line(record, input) && record == vi{1, -2});
+    CHECK(read_integer_line(record, input) && record == vi{12});
+    CHECK(!read_integer_line(record, input) && record == vi{12});
 
     const int n = 200'000;
     vi values(n);
@@ -201,9 +203,9 @@ signed main(int32_t argc, char **argv) {
     if (argc > 1 && string(argv[1]) == "judge") {
         try {
             int x = ask("alpha");
-            auto y = try_ask("beta");
-            if (!y) return 3;
-            ans(x, *y);
+            int y;
+            if (!try_ask("beta", y)) return 3;
+            ans(x, y);
         } catch (const runtime_error &) {
             return 2;
         }
