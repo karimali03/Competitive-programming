@@ -20,6 +20,7 @@ These snippets assume the contest preamble (bits/stdc++.h, using namespace std, 
 - Dinic max_flow returns **additional** flow from the current residual state. Optional third argument is a flow limit. Min-cut helpers only certify a min cut after full max-flow.
 - MCMF returns {flow,cost}. For exactly k units check flow == k. For optional profit use min_cost_profitable_flow and negate cost. No initial negative-cost residual cycles; detects reachable ones and throws, not a general minimum-cost circulation algorithm. All numeric intermediates must fit.
 - LowerBoundFlow requires Dinic and a fresh instance for each solve. min_flow and max_flow optimize nonnegative s-t value; exact_flow(s,t,k) checks feasibility. add_supply is for feasible_circulation only, positive = required net outflow. Read edge_flow only after success. Min-cut helper only after max_flow.
+- The lower-bound solver needs representable per-vertex balance updates and total positive balance. The default bounds for maximum and profitable flow support values through `LLONG_MAX`. Keep min-cost distances strictly inside their documented distance sentinel, and keep cost arithmetic representable.
 - HopcroftKarp max_matching returns total current size, including on repeated calls. Call before cover/independent/swappable/path-cover helpers. DAG path cover requires the split graph of a DAG.
 - Hungarian returns {LLONG_MAX,{}} if n>m; forbidden costs must be a sufficiently large finite penalty; check assignment_feasible afterward. Keep arithmetic within ll.
 - Blossom is unweighted matching only. GomoryHu requires Dinic; use for repeated undirected cuts.
@@ -44,3 +45,5 @@ ASAN_OPTIONS=detect_leaks=0 /tmp/flow_san 5000 1 hao
 Both optimized and sanitized runs passed 5,000 seeds and 831,888 assertions in normal mode, and 5,000 seeds and 841,888 assertions with Hao–Orlin enabled. LeakSanitizer was disabled because of the workspace's ptrace restriction. These are differential checks on small graphs. Large-instance flow performance remains unverified.
 
 The first failing seed and check are printed. Reproduce seed 42 with `/tmp/flow_stress 1 42` or add `hao` for the directed-cut variant.
+
+The [wide-flow regressions](<../../../Stress Testing/audit/06-wide-flow.cpp>) exercise `LLONG_MAX` flow values and wide intermediate cut and path sums. All three modes passed under GNU C++17 in both integer modes and under Clang ASan/UBSan with the widened preamble.

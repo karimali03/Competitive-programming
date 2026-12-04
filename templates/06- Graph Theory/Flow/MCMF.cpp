@@ -71,7 +71,7 @@ struct MCMF {
         return g[u][id].org - g[u][id].cap;
     }
 
-    pair<ll,ll> min_cost_flow(int s, int t, ll need = 4e18, bool only_profitable = false) {
+    pair<ll,ll> min_cost_flow(int s, int t, ll need = LLONG_MAX, bool only_profitable = false) {
         assert(s != t && need >= 0);
         const ll INF = 4e18;
 
@@ -172,7 +172,7 @@ struct MCMF {
     }
     // Optional flow: send only units with strictly negative marginal cost.
     // Negate profits when adding edges. Returns {flow, cost}.
-    pair<ll,ll> min_cost_profitable_flow(int s,int t,ll limit=4e18) {
+    pair<ll,ll> min_cost_profitable_flow(int s,int t,ll limit=LLONG_MAX) {
         return min_cost_flow(s,t,limit,true);
     }
 

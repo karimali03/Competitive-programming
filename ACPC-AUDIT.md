@@ -38,3 +38,10 @@ In a temporary copy, the updated runner accepted 3,000 consecutive seeds startin
 ## Independent checks
 
 The integrated 128-bit CRT and floor-sum snippets independently matched Python integer arithmetic in 5,000 wide CRT systems and 5,000 floor sums. The test sampled 64-bit moduli and signed residues, and uses direct summation for the floor-sum oracle. The optimized GNU and Clang ASan/UBSan builds each passed all 10,000 cases using the actual contest preamble. [Reproduction](<Stress Testing/audit/07-wide-review.py>)
+
+At `481b989`, a single `LLONG_MAX`-capacity edge exceeded the default bound for lower-bound and min-cost flow. Two forward edges with capacities `LLONG_MAX` and 3, plus a reverse edge fixed at 3, independently reproduced signed overflow in both cut and path witness accumulation. The fixed code uses a `LLONG_MAX` capacity limit and widens net witness arithmetic. It passed all three retained modes under optimized GNU C++17 in both integer modes and under widened Clang ASan/UBSan. The existing flow suite was rerun after the fix and passed 5,000 seeds in both normal and Hao–Orlin modes, with 831,888 and 841,888 assertions respectively, under both optimized and sanitized builds. [Boundary driver](<Stress Testing/audit/06-wide-flow.cpp>)
+
+```sh
+g++ -std=gnu++17 -O2 -DWIDE_INT 'Stress Testing/audit/06-wide-flow.cpp' -o /tmp/acpc-wide-flow
+for mode in limits cut paths; do /tmp/acpc-wide-flow "$mode"; done
+```

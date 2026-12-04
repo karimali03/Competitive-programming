@@ -1,6 +1,7 @@
 // Requires Dinic.cpp from this folder (with limited max_flow).
 // Feasibility: one max flow; min/max nonnegative s-t flow: two max-flow runs.
 // One-shot object; create a fresh instance for each alternative query.
+// Each balance update, total positive balance and final flow must fit ll.
 /*
 ======================= LOWER BOUND FLOW =======================
 
@@ -46,7 +47,7 @@ struct LowerBoundFlow {
 #ifndef ll
     using ll = long long;
 #endif
-    static constexpr ll INF = (ll)4e18;
+    static constexpr ll INF = LLONG_MAX;
 
     struct Edge {
         int u, v;
@@ -242,12 +243,13 @@ public:
 
         vector<pair<vector<int>,ll>> paths;
 
-        ll remaining=0;
+        __int128 net_flow=0;
         for(int i=0;i<(int)edges.size();i++) {
-            if(edges[i].u==s) remaining+=used[i];
-            if(edges[i].v==s) remaining-=used[i];
+            if(edges[i].u==s) net_flow+=used[i];
+            if(edges[i].v==s) net_flow-=used[i];
         }
-        assert(remaining>=0);
+        assert(0<=net_flow && net_flow<=LLONG_MAX);
+        ll remaining=net_flow;
         while (remaining>0) {
             vector<int> par(n, -1);
             vector<int> pe(n, -1);
@@ -324,7 +326,7 @@ public:
         MinCut cut;
         side.resize(n);
         cut.side = side;
-        cut.value = 0;
+        __int128 value = 0;
 
         for (int i = 0; i < (int)edges.size(); i++) {
             auto &e = edges[i];
@@ -333,17 +335,18 @@ public:
             // contributes UPPER bound
             if (side[e.u] && !side[e.v]) {
                 cut.forward.push_back(i);
-                cut.value += e.high;
+                value += e.high;
             }
 
             // T-side -> S-side:
             // subtract LOWER bound
             else if (!side[e.u] && side[e.v]) {
                 cut.backward.push_back(i);
-                cut.value -= e.low;
+                value -= e.low;
             }
         }
 
+        cut.value = value;
         return cut;
     }
 };
