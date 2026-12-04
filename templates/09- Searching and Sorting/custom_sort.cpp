@@ -1,18 +1,5 @@
-vector<pair<int,int>> v = {{3,2}, {1,5}, {3,1}, {2,4}};
-
-// sort ascending by first, then by second
-sort(v.begin(), v.end(), [](auto &a, auto &b) {
-    if (a.first != b.first) return a.first < b.first;
-    return a.second < b.second;
-});
-
-// sort descending by first, then by second
-sort(v.begin(), v.end(), [](auto &a, auto &b) {
-    if (a.first != b.first) return a.first > b.first;
-    return a.second > b.second;
-});
-
-
+// Lexicographic pair ordering compares first, then second. Use strict
+// comparisons so equal keys compare false in both directions.
 // max-heap by first, then second
 struct PairPQMax {
     bool operator()(const pair<int,int> &a, const pair<int,int> &b) const {
@@ -56,6 +43,9 @@ set<pair<int,int>, PairMapDesc> st_desc;
 map<pair<int,int>, int, PairMapAsc> mp_asc;
 map<pair<int,int>, int, PairMapDesc> mp_desc;
 
+// Examples inside solve():
+// sort(v.begin(), v.end(), PairMapAsc{});
+// sort(v.begin(), v.end(), PairMapDesc{});
 
 struct node {
     int x, y, d;

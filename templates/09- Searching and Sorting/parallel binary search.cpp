@@ -1,55 +1,51 @@
-  int n; cin>>n;
-    vector<array<int,2>> h(n);
-    f(i,0,n){
-        int x; cin>>x;
-        h[i] = {x,i};
-    }
-    sort(rall(h));
-    
-    int q; cin>>q;
-    vector<array<int,3>> x(q);
-    f(i,0,q){
-        int l,r,w; cin>>l>>r>>w; l--,r--;
-        x[i] = {w , l , r};
-    }
- 
-    // current l,r,ans for each query
-    vector<int> L(q),R(q),ans(q);
-    // buckets for each mid value ; store query indices
-    vii buckets(n);
-    f(i,0,q) L[i]=0,R[i]=n-1;
-    // returns true if there are still queries to process
-    auto update = [&]() -> bool{
-        bool vld = false;
-        for(int i = 0;i < q ; i++){
-            if(L[i] <= R[i]){
-                buckets[(L[i]+R[i])>>1].push_back(i);
-                vld = true;
-            }
-        }
-        return vld;
-    };
+// Find the kth largest value for each {l,r,k}, with a closed 0-based range
+// and 1-based k. A malformed range or impossible rank gives nullopt.
+// Sort values, then sweep active array positions once per search round.
+// O((n+q)*log^2(n+1)) time and O(n+q) extra space.
+vector<optional<int>> parallel_kth_largest(const vector<int> &a,
+                                          const vector<array<int,3>> &queries) {
+    int n = a.size(), q = queries.size();
+    vector<int> order(n);
+    iota(order.begin(), order.end(), 0);
+    sort(order.begin(), order.end(), [&](int i, int j) { return a[i] > a[j]; });
 
-    SegmentTree st(n);
-    while(update()){
-        st.build(n);
-        // process each mid value
-        for(int mid = 0; mid < n ; mid++){
-            // update segment tree with current mid value
-            st.update(h[mid][1],1);
-            // process queries in the bucket for this mid
-            for(auto &idx : buckets[mid]){
-                auto [w,l,r] = x[idx];
-                if(st.query(l,r).ans >= w){
-                    ans[idx] = h[mid][0];
-                    R[idx] = mid - 1;
-                }else{
-                    L[idx] = mid + 1;
+    vector<int> lo(q), hi(q, -1);
+    vector<optional<int>> ans(q);
+    for (int i = 0; i < q; ++i) {
+        auto [l,r,k] = queries[i];
+        if (0 <= l && l <= r && r < n && 1 <= k && k <= r-l+1) hi[i] = n-1;
+    }
+
+    vector<int> head(n, -1), next_query(q), bit(n+1);
+    auto prefix = [&](int p) {
+        int sum = 0;
+        for (; p > 0; p -= p & -p) sum += bit[p];
+        return sum;
+    };
+    while (true) {
+        bool pending = false;
+        for (int i = 0; i < q; ++i) {
+            if (lo[i] > hi[i]) continue;
+            int mid = lo[i] + (hi[i]-lo[i])/2;
+            next_query[i] = head[mid];
+            head[mid] = i;
+            pending = true;
+        }
+        if (!pending) return ans;
+
+        fill(bit.begin(), bit.end(), 0);
+        for (int mid = 0; mid < n; ++mid) {
+            for (int p = order[mid]+1; p <= n; p += p & -p) ++bit[p];
+            for (int id = head[mid]; id != -1; id = next_query[id]) {
+                auto [l,r,k] = queries[id];
+                if (prefix(r+1) - prefix(l) >= k) {
+                    ans[id] = a[order[mid]];
+                    hi[id] = mid-1;
+                } else {
+                    lo[id] = mid+1;
                 }
             }
-            // clear bucket for next iteration
-            buckets[mid].clear();
+            head[mid] = -1;
         }
     }
-
-    for(int i = 0;i < q ; i++) cout<<ans[i]<<"\n";
+}
