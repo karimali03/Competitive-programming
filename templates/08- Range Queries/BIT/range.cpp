@@ -1,3 +1,4 @@
+// Build/space O(n); range_add and point_query O(log n).
 // 1-indexed
 // range update - point query
 struct BIT {
@@ -7,6 +8,7 @@ struct BIT {
     BIT(int n) : n(n), bit(n + 1) {}
 
     void add(int i, long long val) {
+        assert(i >= 1 && i <= n);
         for (; i <= n; i += i & -i)
             bit[i] += val;
     }
