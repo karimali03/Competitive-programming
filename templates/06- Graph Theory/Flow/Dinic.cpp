@@ -1,13 +1,7 @@
-/*
-    1. General Graph (arbitrary capacities):
-       - Time: O(V^2 * E)
-    2. Unit Capacity Graphs (capacities = 1):
-       - Time: O(sqrt(V) * E)
-    3. Bounded Small Capacities (e.g., 1 ≤ c ≤ 1000):
-       - Time: Better than general case, often around O(min(V^2, E sqrt(V)))
-    - Dinic is best for sparse graphs or unit capacity cases
-    - For large capacities or dense graphs, use Push-Relabel or Capacity Scaling
-*/
+// General O(V^2 E), space O(V+E).
+// Unit networks (e.g. bipartite matching): O(E sqrt(V)).
+// General unit-capacity graphs: O(E min(sqrt(E), V^(2/3))).
+// Nonnegative capacities; total flow must fit ll.
 
 using ll = long long;
 
@@ -27,7 +21,7 @@ struct Dinic {
     int add_edge(int u, int v, ll cap) {
         int id = g[u].size();
 
-        g[u].push_back({v, (int)g[v].size(), cap, cap});
+        g[u].push_back({v, (int)g[v].size() + (u == v), cap, cap});
         g[v].push_back({u, id, 0, 0});
 
         return id;
@@ -84,6 +78,7 @@ struct Dinic {
     }
 
     ll max_flow(int s, int t) {
+        assert(s != t);
         const ll INF = 4e18;
         ll flow = 0;
 
@@ -146,6 +141,7 @@ struct Dinic {
     // Decompose final flow into {path, amount}
     // Works on a copy, doesn't modify the flow graph.
     vector<pair<vector<int>, ll>> get_flow_paths(int s, int t) {
+            assert(s != t);
             vector<vector<ll>> used(n);
 
             for (int u = 0; u < n; u++) {
