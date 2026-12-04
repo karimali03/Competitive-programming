@@ -1,3 +1,5 @@
+// Build O(n log n), space O(n log n); queries O(log n).
+// Root is its own ancestor; k above depth saturates at root. Connected tree, n > 0.
 struct LCA{
     int LOG,n;
     vii g,up;
@@ -11,9 +13,8 @@ struct LCA{
     };
 
     void build(int root){
-        up[root][0] = 0;
-        lvl[0] = 0;
-        for(int i = 1 ; i < LOG; i++) up[root][i] = 0;
+        lvl[root] = 0;
+        fill(up[root].begin(), up[root].end(), root);
         dfs(root,root);
     }
 
@@ -29,6 +30,8 @@ struct LCA{
     }
 
     int get_kth(int u,int k){
+        assert(k >= 0);
+        k = min(k, lvl[u]);
         for(int i = 0;i < LOG ; i++){
             if((k>>i)&1) u = up[u][i];
         }
@@ -61,4 +64,15 @@ struct LCA{
 		int l2 = lca(y, z);
 		return z == l || (l1 == z && l2 == l) || (l2 == z && l1 == l);
     };
+    // 0-based position along u -> v, or -1 if outside the path.
+    int kth_on_path(int u, int v, int k) {
+        int l = lca(u,v), a = lvl[u]-lvl[l], b = lvl[v]-lvl[l];
+        if(k < 0 || k > a+b) return -1;
+        return k <= a ? get_kth(u,k) : get_kth(v,a+b-k);
+    }
+    // LCA if the same tree were rooted at r.
+    int rerooted_lca(int u,int v,int r) {
+        int a=lca(u,v), b=lca(u,r), c=lca(v,r);
+        return a==b ? c : a==c ? b : a;
+    }
 };
