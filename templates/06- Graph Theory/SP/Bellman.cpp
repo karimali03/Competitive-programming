@@ -3,6 +3,7 @@ using namespace std;
 
 using ll = long long;
 
+// Intermediate relaxed distances must fit ll; finite answers in (-INF, INF).
 const ll INF = 4e18;
 
 struct Edge {
@@ -316,7 +317,7 @@ Must use PREVIOUS iteration distances.
 Don't relax directly into d[].
 
 Complexity:
-O(K * E)
+O(K * (V + E))
 */
 
 vector<ll> bellman_k_edges(
