@@ -1,4 +1,4 @@
-// O(VE + A*(V+E)log(V+E)), A = augmentations; O(V+E) memory.
+// O(VE + (A+1)*(V+E)log(V+E)) time and O(V+E) memory, A = augmentations.
 // Successive shortest paths: no negative-cost residual cycles initially (including disconnected ones).
 // Throws on a reachable negative cycle; not a general cycle-canceling circulation solver.
 // All intermediate costs and products must fit ll and shortest distances fit (-4e18,4e18).

@@ -1,6 +1,6 @@
 /*
 Hopcroft-Karp — Bipartite Maximum Matching
-O(E sqrt(V))
+O((V+E) sqrt(V)) time, O(V+E) space. Each phase scans the left vertices.
 
 ml[u] = right matched with left u
 mr[v] = left matched with right v

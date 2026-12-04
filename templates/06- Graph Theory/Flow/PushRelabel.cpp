@@ -1,4 +1,4 @@
-// FIFO push-relabel O(V^3), O(V+E) space; call once on a fresh graph.
+// FIFO push-relabel O(V^3 + VE) time and O(V+E) space. Call once on a fresh graph.
 // Nonnegative capacities and total excess must fit ll.
 /*
 Push-Relabel — Max Flow

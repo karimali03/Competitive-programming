@@ -5,12 +5,12 @@ These snippets assume the contest preamble (bits/stdc++.h, using namespace std, 
 
 | Problem | Template | Complexity |
 |---|---|---|
-| s-t max flow / min cut | Dinic.cpp | O(V²E) general, O(E sqrt(V)) unit networks |
-| Dense max flow | PushRelabel.cpp | FIFO O(V³); fresh graph per solve |
-| Bipartite cardinality matching | HopcroftKarp.cpp | O(E sqrt(V)), plus O(V) initialization |
+| s-t max flow / min cut | Dinic.cpp | O(V²(E+1)) general, O((V+E) sqrt(V)) unit networks |
+| Dense max flow | PushRelabel.cpp | FIFO O(V³ + VE). Use a fresh graph per solve. |
+| Bipartite cardinality matching | HopcroftKarp.cpp | O((V+E) sqrt(V)). Each phase scans the left vertices. |
 | General cardinality matching | Blossom.cpp | O(V³) simple graphs |
 | Rectangular assignment, all left matched | Hungarian.cpp | O(n²m), n <= m |
-| Cost + capacity, optional or fixed flow | MCMF.cpp | O(VE + A(V+E)log(V+E)), A augmentations |
+| Cost + capacity, optional or fixed flow | MCMF.cpp | O(VE + (A+1)(V+E)log(V+E)), A augmentations |
 | Lower/upper capacity bounds | Lower Bound.cpp | 1 or 2 Dinic runs |
 | Undirected global cut | global min cut.cpp | O(V³) |
 | Directed global cut | hao_orlin.cpp | advanced; small-case tests passed, large-case performance not certified |

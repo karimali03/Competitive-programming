@@ -1,6 +1,7 @@
-// General O(V^2 E), space O(V+E).
-// Unit networks (e.g. bipartite matching): O(E sqrt(V)).
-// General unit-capacity graphs: O(E min(sqrt(E), V^(2/3))).
+// General O(V^2 (E+1)) time and O(V+E) space.
+// Unit networks (e.g. bipartite matching): O((V+E) sqrt(V)).
+// With unit capacities and E > 0: O((V+E) min(sqrt(E), V^(2/3))).
+// These bounds include clearing vertex arrays even when vertices are isolated.
 // Nonnegative capacities; total flow must fit ll.
 
 #ifndef ll
