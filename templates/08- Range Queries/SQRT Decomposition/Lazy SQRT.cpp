@@ -1,3 +1,6 @@
+// Start with zero counts. Try to add 1 across inclusive [l,r] under cap >= 0.
+// update returns false without changing counts if any position would exceed cap.
+// 0-based. Build/space O(n); check/try-update O(B + n/B).
 /*
  Index-to-Block:
    - block_id = idx / block_size
@@ -18,8 +21,9 @@ struct SQRT{
     }  
 
     SQRT(int n,int k):n(n),cap(k){
+        assert(cap >= 0);
         val = vi(n);
-        nb = ((n-1)/B)+1;
+        nb = (n + B - 1) / B;
         blocks = lazy = vi(nb);
     }
 

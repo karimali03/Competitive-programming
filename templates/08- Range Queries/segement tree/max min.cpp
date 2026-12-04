@@ -1,3 +1,6 @@
+// Point assignment / inclusive 0-based min or max with rightmost-index ties.
+// query2 finds the first <= x (min) or >= x (max); returns {value,index},
+// or {-1,-1}. Build/space O(n); updates and queries O(log n).
 struct SegmentTree {
     struct node {
         int val,idx;
@@ -5,20 +8,21 @@ struct SegmentTree {
 
     int n;
     vector<node> tree;
-    node neutral = {INT32_MIN}; 
+    node neutral;
     int sz;
     bool mx;
     SegmentTree(int size,bool mx):mx(mx){
         sz = size;
         n = 1;
-        if(mx) neutral = {INT32_MIN};
-        else neutral = {INT32_MAX};
+        neutral = {mx ? numeric_limits<int>::lowest() : numeric_limits<int>::max(), -1};
         while (n < size) n <<= 1;
         tree.resize(2 * n, neutral);
     }
 
    
     node merge(const node &a, const node &b) {
+        if (a.idx == -1) return b;
+        if (b.idx == -1) return a;
         if(mx) return a.val > b.val ? a : b;
         return a.val < b.val ? a : b;
     }
@@ -35,7 +39,7 @@ struct SegmentTree {
         }
     }
     void build(vector<int>&a){
-        return build(a,0,0,sz-1);
+        if (sz) build(a,0,0,sz-1);
     }
 
     // Query 1: Range query in [l, r]
@@ -53,14 +57,14 @@ struct SegmentTree {
     }
 
     // Query 2: Conditional query in [l, r] (e.g., find first index with value <= x)
-    // Returns index or INT32_MAX if not found
+    // Returns {value, index} or {-1, -1} if not found.
     pair<int,int> query2(int l,int r,int x,int v, int tl, int tr) {
         if (l > r || l > tr || r < tl) return {-1,-1}; // Out of segment
-        if (tree[v].val < x) return {-1,-1}; // Condition not met in this segment
+        if (tree[v].idx == -1 || (mx ? tree[v].val < x : tree[v].val > x)) return {-1,-1}; // Condition not met in this segment
         if (tl == tr) return {tree[v].val,tl}; // Leaf node with condition met
         int tm = (tl + tr) / 2;
         auto left = query2( l ,min(r,tm),x,v*2+1,tl,tm);
-        if (left.first != -1) return left;
+        if (left.second != -1) return left;
         auto right =  query2(max(l, tm + 1), r, x ,v * 2 + 2, tm + 1, tr);
         return right;
     }
@@ -72,7 +76,7 @@ struct SegmentTree {
     // Point update: set position pos to new_val
     void update(int pos,int new_val,int v, int tl, int tr) {
         if (tl == tr) {
-            tree[v] = {new_val};
+            tree[v] = {new_val, tl};
         } else {
             int tm = (tl + tr) / 2;
             if (pos <= tm)

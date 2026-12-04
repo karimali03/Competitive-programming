@@ -1,7 +1,11 @@
+// Offline 1-based inclusive ranges with point replacements. t is the number
+// of updates preceding the query. Start with the original array and empty state.
+// B is the block size. Sorting O(Q log Q); O(Q*B+n*n/B) endpoint moves and
+// O(U*min(Q, ceil(n/B)^2)) time moves. Use B near n^(2/3) for balanced counts.
+// Space O(n+Q+U) plus fixed-capacity arrays. Example answers range sums.
 // ================= CONSTANTS =================
 const int MAXN = 100005;  // Max Array Size
-const int BLK = 2154;     // Block size. Optimal is pow(N, 2.0/3.0). 
-                          // For N=100k -> ~2154. For N=200k -> ~3420.
+const int BLK = 2154;     // Typical n^(2/3) block size for n = 100000.
 
 // ================= DATA STRUCTURES =================
 struct Query {
@@ -30,33 +34,30 @@ struct Update {
 // ================= GLOBAL STATE =================
 int n, q;
 int a[MAXN];        // The array (keeps track of current state)
-int answers[MAXN];  // Stores answers for queries
+long long answers[MAXN];  // Stores answers for queries
 
 vector<Query> queries;
 vector<Update> updates;
 
-// TODO: Add your problem-specific data structures here
-// e.g., int freq[MAXN], current_answer = 0;
+// Example state: sum of the current inclusive range.
+long long current_answer = 0;
 
 
 // ================= PROBLEM SPECIFIC FUNCTIONS =================
 
 // Called when index 'idx' enters the range [L, R]
 inline void add(int idx) {
-    int val = a[idx];
-    // TODO: Update your data structure (e.g., freq[val]++)
+    current_answer += a[idx];
 }
 
 // Called when index 'idx' leaves the range [L, R]
 inline void remove(int idx) {
-    int val = a[idx];
-    // TODO: Update your data structure (e.g., freq[val]--)
+    current_answer -= a[idx];
 }
 
 // Called to calculate/store the answer for the current range [L, R]
-inline int get_answer() {
-    // TODO: Return the answer based on current state
-    return 0; 
+inline long long get_answer() {
+    return current_answer;
 }
 
 // ================= MO'S CORE LOGIC =================
@@ -66,7 +67,6 @@ inline int get_answer() {
 void apply_update(int u_idx, int currL, int currR) {
     int p = updates[u_idx].p;
     int new_v = updates[u_idx].new_val;
-    int old_v = updates[u_idx].old_val;
 
     if (p >= currL && p <= currR) {
         // Technically: remove old value, add new value
@@ -85,7 +85,6 @@ void apply_update(int u_idx, int currL, int currR) {
 // Reverses the update at 'u_idx'.
 void undo_update(int u_idx, int currL, int currR) {
     int p = updates[u_idx].p;
-    int new_v = updates[u_idx].new_val;
     int old_v = updates[u_idx].old_val;
 
     if (p >= currL && p <= currR) {
@@ -124,10 +123,13 @@ void run_mos() {
         // 3. Store Answer
         answers[q.id] = get_answer();
     }
+
+    while (currL <= currR) remove(currL++);
+    while (currT > 0) undo_update(--currT, 1, 0);
 }
 
 // ================= MAIN =================
-int main() {
+signed main() {
     ios_base::sync_with_stdio(false); cin.tie(NULL);
 
     cin >> n >> q;

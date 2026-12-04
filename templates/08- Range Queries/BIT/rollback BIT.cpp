@@ -1,3 +1,7 @@
+// Add and sum on an inclusive 1-based array, with LIFO undo.
+// Build O(n); space O(n + active updates). Add/query O(log n).
+// snapshot() is O(1); rollback costs O(log n) per reverted add.
+// A token only refers to a remaining prefix of the current history.
 struct BIT {
     int n;
     vector<int> tree;
@@ -7,6 +11,7 @@ struct BIT {
 
     // Add val to index idx
     void add(int idx, int val) {
+        assert(1 <= idx && idx <= n);
         history.push_back({idx, val}); // Record for rollback
         for (; idx <= n; idx += idx & -idx) 
             tree[idx] += val;
@@ -35,6 +40,7 @@ struct BIT {
 
     // Revert to a previous state ID
     void rollback(int snap) {
+        assert(0 <= snap && snap <= (int)history.size());
         while ((int)history.size() > snap) {
             auto [idx, val] = history.back();
             history.pop_back();

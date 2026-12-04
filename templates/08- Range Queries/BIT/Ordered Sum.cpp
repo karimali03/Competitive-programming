@@ -1,3 +1,7 @@
+// Compressed multiset of signed values in nondecreasing order.
+// Build/space O(n); 1-based index updates, size and first/last-k sums O(log n).
+// Keep each multiplicity nonnegative. Sums and value*delta fit long long.
+// Copy this file alone; it includes its own BIT.
 struct BIT {
     int n;
     vector<long long> bit;
@@ -5,6 +9,7 @@ struct BIT {
     BIT(int n = 0) : n(n), bit(n + 1) {}
 
     void add(int i, long long val) {
+        assert(1 <= i && i <= n);
         for (; i <= n; i += i & -i)
             bit[i] += val;
     }
@@ -22,9 +27,10 @@ struct BIT {
 
     // first index with prefix sum >= k
     int kth(long long k) {
+        if (n == 0 || k <= 0) return 1;
         int pos = 0;
 
-        for (int pw = 1 << __lg(n); pw; pw >>= 1) {
+        for (int pw = (int)(1ULL << __lg(n)); pw; pw >>= 1) {
             int nxt = pos + pw;
 
             if (nxt <= n && bit[nxt] < k) {
@@ -64,6 +70,7 @@ struct OrderedSum {
 
     // sum of smallest k existing elements
     long long first_k_sum(long long k) {
+        k = min(k, size());
         if (k <= 0) return 0;
 
         int i = cnt.kth(k);
@@ -74,5 +81,11 @@ struct OrderedSum {
         long long need = k - beforeCnt;
 
         return beforeSum + need * val[i];
+    }
+
+    // Sum of largest k existing elements; k is clamped to [0, size()].
+    long long last_k_sum(long long k) {
+        k = max(0LL, min(k, size()));
+        return sum.sum(n) - first_k_sum(size() - k);
     }
 };

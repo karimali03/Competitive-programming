@@ -1,7 +1,11 @@
+// 0-based inclusive arithmetic-progression addition and range sum.
+// Build/space O(n), update/query O(log n). update(l,r,a,d) adds a + (i-l)*d;
+// update(l,r) adds 1,2,... Tags are relative to the left edge of each node.
+// Tags, tag translations and stored sums must fit int (long long in the preamble).
 // Helper: Calculate Sum of AP Series
 // Sum = n/2 * (2*a + (n-1)*d)
 int get_ap_sum(int a, int d, int n) {
-    return n * a + (n * (n - 1) / 2) * d;
+    return (__int128)n * a + (__int128)n * (n - 1) / 2 * d;
 }
 
 struct SegmentTree {
@@ -46,7 +50,7 @@ struct SegmentTree {
 
             // Pass to Right Child
             int dist = (tm + 1) - tl;
-            int start_r = lazy[v].a + dist * lazy[v].d;
+            int start_r = (__int128)lazy[v].a + (__int128)dist * lazy[v].d;
             lazy[right].a += start_r;
             lazy[right].d += lazy[v].d;
         }
@@ -57,7 +61,7 @@ struct SegmentTree {
 
     void build(vector<int> &a, int v, int tl, int tr) {
         if (tl == tr) {
-            if (tl < (int)a.size()) tree[v] = {a[tl]};
+            tree[v] = {tl < (int)a.size() ? a[tl] : 0};
         } else {
             int tm = (tl + tr) / 2;
             build(a, v * 2 + 1, tl, tm);
@@ -67,6 +71,7 @@ struct SegmentTree {
     }
     
     void build(vector<int> &a) {
+        fill(lazy.begin(), lazy.end(), lzy{0, 0});
         build(a, 0, 0, n - 1);
     }
 
@@ -82,13 +87,18 @@ struct SegmentTree {
             int tm = (tl + tr) / 2;
             update(v * 2 + 1, tl, tm, l, min(r, tm), a, d);
             int dist = max(l, tm + 1) - l;
-            update(v * 2 + 2, tm + 1, tr, max(l, tm + 1), r, a + dist * d, d);
+            int start_r = r > tm ? (__int128)a + (__int128)dist * d : a;
+            update(v * 2 + 2, tm + 1, tr, max(l, tm + 1), r, start_r, d);
             tree[v].val = tree[v * 2 + 1].val + tree[v * 2 + 2].val;
         }
     }
     
+    void update(int l, int r, int first, int difference) {
+        update(0, 0, n - 1, l, r, first, difference);
+    }
+
     void update(int l, int r) {
-        update(0, 0, n - 1, l, r, 1, 1);
+        update(l, r, 1, 1);
     }
 
     int query(int v, int tl, int tr, int l, int r) {

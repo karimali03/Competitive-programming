@@ -32,7 +32,7 @@ struct BIT {
         if(k <= 0) return 1;
         int pos = 0;
 
-        for (int pw = 1 << __lg(n); pw; pw >>= 1) {
+        for (int pw = (int)(1ULL << __lg(n)); pw; pw >>= 1) {
             int nxt = pos + pw;
 
             if (nxt <= n && bit[nxt] < k) {

@@ -1,3 +1,6 @@
+// Point assignment and nonempty max subarray (mx), prefix, suffix and sum.
+// 0-based inclusive. Build/space O(n); update/query O(log n).
+// Empty query pieces are identities. Always merge in left-to-right order.
 struct SegmentTree {
     struct node {
         int pre,suf,sum,mx;
@@ -5,7 +8,7 @@ struct SegmentTree {
 
     int n;
     vector<node> tree;
-    node neutral = {INT32_MIN , INT32_MIN, INT32_MIN , INT32_MIN}; 
+    node neutral = {numeric_limits<int>::lowest(), numeric_limits<int>::lowest(), 0, numeric_limits<int>::lowest()};
     int sz;
     SegmentTree(int size){
         sz = size;
@@ -16,6 +19,9 @@ struct SegmentTree {
 
    
     node merge(const node &a, const node &b) {
+        // A nonempty segment always has a prefix with sum equal to its total.
+        if (a.pre < a.sum) return b;
+        if (b.pre < b.sum) return a;
         return {  max(a.pre , a.sum + b.pre ) , max(b.suf , b.sum + a.suf ) , 
                   a.sum + b.sum , max({a.mx,b.mx,a.suf+b.pre}) };
     }
@@ -32,7 +38,7 @@ struct SegmentTree {
         }
     }
     void build(vector<int>&a){
-        return build(a,0,0,sz-1);
+        if (sz) build(a,0,0,sz-1);
     }
 
     // Query 1: Range query in [l, r]

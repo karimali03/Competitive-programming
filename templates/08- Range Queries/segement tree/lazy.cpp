@@ -47,7 +47,7 @@ struct SegmentTree {
 
     void build(vector<int> &a, int v, int tl, int tr) {
         if (tl == tr) {
-            if (tl < (int)a.size()) tree[v] = {a[tl]};
+            tree[v] = tl < (int)a.size() ? node{a[tl]} : neutral;
         } else {
             int tm = (tl + tr) / 2;
             build(a, v * 2 + 1, tl, tm);
@@ -57,7 +57,8 @@ struct SegmentTree {
     }
     
     void build(vector<int> &a){
-        build(a,0,0,sz-1);
+        fill(pending.begin(), pending.end(), false);
+        if (sz) build(a,0,0,sz-1);
     }
 
     node query(int v, int tl, int tr, int l, int r) {

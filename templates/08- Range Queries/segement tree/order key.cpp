@@ -1,3 +1,6 @@
+// Build over exact 0-based [0,n-1], 1 <= n <= 300005. Use static/global storage.
+// Build O(n), fixed O(300005) storage. Add at a point or find first value > x
+// over the built interval in O(log n); returns -1 if absent.
 // Seg Tree to find first element greater than x
 struct SegmentTree {
     int n;
@@ -5,7 +8,7 @@ struct SegmentTree {
     int neutral = 0;  // Change for different operations
  
     int merge(const int &a, const int &b) {
-        return { max(  a , b ) }; // Change operation if needed
+        return max(a, b); // Change operation if needed
     }
  
     // Build the segment tree from a given array
@@ -20,7 +23,7 @@ struct SegmentTree {
         }
     }
  
-    // Query in range [l, r]
+    // First index in this whole node's interval [tl, tr] with value > val.
     int order_of_key(int v, int tl, int tr, int val) {
         if ( tree[v] <= val ) return -1;
         if (tl == tr) return tl;
@@ -31,7 +34,7 @@ struct SegmentTree {
         return left;
     }
  
-    // Point update at position pos
+    // Point addition at position pos
     void update(int v, int tl, int tr, int pos, int new_val) {
         if (tl == tr) {
             tree[v] += new_val;

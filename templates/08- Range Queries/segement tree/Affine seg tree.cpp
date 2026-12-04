@@ -60,7 +60,7 @@ struct SegmentTree {
 
     void build(vector<int> &a, int v, int tl, int tr) {
         if (tl == tr) {
-            if (tl < (int)a.size()) tree[v] = {a[tl] % MOD};
+            tree[v] = tl < (int)a.size() ? node{a[tl] % MOD} : neutral;
         } else {
             int tm = (tl + tr) / 2;
             build(a, v * 2 + 1, tl, tm);
@@ -70,6 +70,7 @@ struct SegmentTree {
     }
     
     void build(vector<int> &a) {
+        fill(lazy.begin(), lazy.end(), no_operation);
         build(a, 0, 0, n - 1);
     }
 
@@ -131,7 +132,7 @@ struct SegmentTree {
 
 void solve(int test_case) {
     int n, q; cin >> n >> q;
-    vi v(n); cin >> v;
+    vi v(n); for (auto& x : v) cin >> x;
     SegmentTree st(n);
     st.build(v);
     
