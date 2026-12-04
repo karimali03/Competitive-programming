@@ -12,7 +12,7 @@ These snippets assume the contest preamble (bits/stdc++.h, using namespace std, 
 | Rectangular assignment, all left matched | Hungarian.cpp | O(n²m), n <= m |
 | Cost + capacity, optional or fixed flow | MCMF.cpp | O(VE + (A+1)(V+E)log(V+E)), A augmentations |
 | Lower/upper capacity bounds | Lower Bound.cpp | 1 or 2 Dinic runs |
-| Undirected global cut | global min cut.cpp | O(V³) |
+| Undirected global cut | global min cut.cpp | O(V³), with a `vector<vector<long long>>` capacity matrix |
 | Directed global cut | hao_orlin.cpp | advanced; small-case tests passed, large-case performance not certified |
 | All-pairs undirected cut values | GomoryHu.cpp | n-1 maxflows + O(n²); query O(n) or O(log n) with separate min-lifting |
 

@@ -34,17 +34,16 @@ vector<int> listSubsetSums(const vector<int>& values, int maxSum) {
     return sums;
 }
 
-// Packed variant when the maximum sum is known at compile time.
-// bit s is reachable for 0 <= s < N. Each value is used at most once.
-// GNU libstdc++ processes O(n * ceil(N / word bits)) words and stores O(N) bits.
-template<size_t N>
-bitset<N> possibleSubsetSumsBitset(const vector<int>& values) {
-    static_assert(N > 0, "the bitset must store sum zero");
-    bitset<N> possible;
+// Set this cap to suit the problem. Bit s represents a sum from 0 through the cap.
+// Each value is used at most once. The bitset processes whole machine words.
+const int MAX_SUBSET_SUM = 200000;
+
+bitset<MAX_SUBSET_SUM + 1> possibleSubsetSumsBitset(const vector<int>& values) {
+    bitset<MAX_SUBSET_SUM + 1> possible;
     possible.set(0);
     for (int value : values) {
         assert(value >= 0);
-        if ((size_t)value < N) possible |= possible << value;
+        if (value <= MAX_SUBSET_SUM) possible |= possible << value;
     }
     return possible;
 }

@@ -41,8 +41,8 @@ void remove(int index) {
 // Closed ranges or an empty range [l,l-1]. Indices passed to callbacks
 // can span the gap between disjoint intervals during the transition.
 // O(|l-target_l| + |r-target_r|) callback calls and O(1) extra space.
-template<class Add, class Remove>
-void move_window(int &l, int &r, int target_l, int target_r, Add &&on_add, Remove &&on_remove) {
+void move_window(int &l, int &r, int target_l, int target_r,
+                 const function<void(int)> &on_add, const function<void(int)> &on_remove) {
     // 1. Expand
     while (l > target_l) on_add(--l); // Expand left
     while (r < target_r) on_add(++r); // Expand right
@@ -54,6 +54,6 @@ void move_window(int &l, int &r, int target_l, int target_r, Add &&on_add, Remov
 
 // Legacy plug-in wrapper. Customize add/remove and reset globals per dataset.
 void move_window(int target_l, int target_r) {
-    move_window(current_l, current_r, target_l, target_r,
-                [](int i) { add(i); }, [](int i) { remove(i); });
+    move_window(current_l, current_r, target_l, target_r, add,
+                [](int i) { remove(i); });
 }

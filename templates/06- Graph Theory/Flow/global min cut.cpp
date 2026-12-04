@@ -19,11 +19,8 @@
 
 // O(n^3) time, O(n^2) space. n>=2, symmetric nonnegative matrix, zero diagonal.
 // Sum of capacities must fit long long. Return side is nonempty and proper.
-template<class T>
-pair<long long, vi> globalMinCut(const vector<vector<T>>& input) {
-    int n=input.size(); assert(n>=2);
-    vector<vector<long long>> mat(n,vector<long long>(n));
-    for(int i=0;i<n;i++) for(int j=0;j<n;j++) if(i!=j) mat[i][j]=input[i][j];
+pair<long long, vi> globalMinCut(vector<vector<long long>> mat) {
+    int n=mat.size(); assert(n>=2);
     vi active(n); iota(active.begin(),active.end(),0);
     vector<vi> groups(n);
     for(int i=0;i<n;i++) groups[i]={i};

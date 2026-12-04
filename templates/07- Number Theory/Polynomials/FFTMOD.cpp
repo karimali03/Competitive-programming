@@ -51,10 +51,6 @@ vl convMod(const vl &a, const vl &b, int M) {
 	}
 	return res;
 }
-template <int M> vl convMod(const vl &a, const vl &b) {
-    return convMod(a, b, M);
-}
-
 // Runtime-modulus wrapper. Pass MODE explicitly if using a different modulus.
 vi conv(vi &A, vi &B, int modulus = 1000000007) {
     auto result = convMod(vl(A.begin(), A.end()), vl(B.begin(), B.end()), modulus);

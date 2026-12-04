@@ -16,6 +16,8 @@ My C++ library for ICPC and Codeforces: algorithm templates organized by topic, 
 
 ## Templates
 
+The snippets use ordinary functions and structs with explicit types. Standard library containers and typed callbacks keep their usual C++ syntax.
+
 | # | Topic | Highlights |
 |---|---|---|
 | 01 | [Notes](<templates/01- Notes>) | Contest `main.cpp` template, tips, testing notes |

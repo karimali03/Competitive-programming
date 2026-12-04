@@ -8,7 +8,7 @@ Baseline is `481b989`. To reproduce a baseline result, take the stated template 
 | --- | --- |
 | `FFT.cpp` | `PI` expands from the preamble into the name of a declared constant. After renaming it, the two `fft` definitions conflict. The iterative implementation retains `fft`; the recursive one is `fft_recursive`. |
 | Both wildcard matchers | Their `PI` declarations collide with the preamble. They now compile separately and keep the original `solve(int)` wrappers. |
-| `FFTMOD.cpp` | `int(sqrt(M))` becomes an invalid two-token type cast. The second variant also references unspecified `MODE` and `multiply`. The working `convMod<M>` interface is retained. For code that supplied a custom `MODE` to the old `conv`, pass it as the third argument now. |
+| `FFTMOD.cpp` | `int(sqrt(M))` becomes an invalid two-token type cast. The second variant also references unspecified `MODE` and `multiply`. Pass the modulus as the third argument to `convMod(a,b,modulus)` or `conv(a,b,modulus)`. |
 | `NTTCRT.cpp` | The duplicate standard include under the integer macro can redeclare `__assert_fail` with conflicting types in Clang. The snippet uses the preamble's headers and types. |
 | `divisors.cpp` | Two different globals named `divisors` and a namespace-scope loop prevent compilation. The full sieve is now `divisors_up_to(n)` and the factorization variant retains its global output. |
 | `primes.cpp` | Two `fact(int)` definitions differ only in return type. `fact` keeps the prime-to-count map; `fact_list` returns repeated factors. |

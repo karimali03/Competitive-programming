@@ -104,7 +104,7 @@ void run(bool hao){
         check(left[u]==allL && right[u]==allR,"all min cuts");
     }
     auto ue=randGraph(n,rnd(0,n*(n-1)/2));
-    vii mat(n,vi(n)); vector<pii> de; vi dw;
+    vector<vector<long long>> mat(n,vector<long long>(n)); vector<pii> de; vi dw;
     for(auto [u,v]:ue){int c=rnd(0,20); mat[u-1][v-1]=mat[v-1][u-1]=c; de.push_back({u,v});de.push_back({v,u});dw.push_back(c);dw.push_back(c);}
     ll global=LLONG_MAX;
     for(int v=2;v<=n;v++) global=min(global,maxFlow(n,de,dw,1,v));

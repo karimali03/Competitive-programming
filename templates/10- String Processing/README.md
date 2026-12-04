@@ -15,7 +15,7 @@ Unless stated otherwise, positions are 0-based, matches include overlaps, and th
 | Hash each whole lowercase string once | [Whole-string hash](Hashing/hash.cpp) | O(n) time and O(1) extra space. Also includes a pair-key unordered set example with an unsigned mixing expression. |
 | Compare multisets of integer ranges | [Additive hash](<Hashing/multiset hashing.cpp>) | O(n log(d+1)) construction with d distinct values seen across objects. O(n) prefix storage, O(d) shared dictionary and O(1) inclusive query. Share the value mapping and base across objects that are compared. Equal sums can collide. |
 | Compare parity of each integer's frequency | [XOR hash](<Hashing/xor hashing.cpp>) | O(n log(d+1)) construction, O(n+d) prefix and dictionary storage and O(1) inclusive query. Two occurrences of the same value cancel. Use one shared mapping for the compared ranges. |
-| GNU hash tables and pair keys | [PBDS hash](<Hashing/gp hash.cpp>) | Expected amortized O(1) lookup, insertion and erasure under ordinary hash distribution. `CustomHash` mixes unsigned integer keys and `PairHash` combines two hashes. Call `gp_hash_example()` for the example. |
+| GNU hash tables and pair keys | [PBDS hash](<Hashing/gp hash.cpp>) | Expected amortized O(1) lookup, insertion and erasure under ordinary hash distribution. `CustomHash` mixes unsigned integer keys and `PairHash` hashes a `pair<int, int>`. Call `gp_hash_example()` for the example. |
 
 ## Contest patterns
 

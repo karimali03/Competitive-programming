@@ -153,14 +153,14 @@ void checkSubsetSums() {
     int cap = generator::rnd(0, 160);
     int target = generator::rnd(0, cap);
     auto a = possibleSubsetSums(values, cap);
-    auto b = possibleSubsetSumsBitset<161>(values);
-    bitset<161> byEnumeration;
+    auto b = possibleSubsetSumsBitset(values);
+    bitset<MAX_SUBSET_SUM + 1> byEnumeration;
     for (size_t id = 0; id < (1ULL << values.size()); ++id) {
         int sum = 0;
         for (size_t j = 0; j < values.size(); ++j) {
             if ((id >> j) & 1) sum += values[j];
         }
-        if (sum <= 160) byEnumeration.set(sum);
+        if (sum <= MAX_SUBSET_SUM) byEnumeration.set(sum);
     }
     CHECK(b == byEnumeration);
     CHECK(a.size() == (size_t)cap + 1);
@@ -311,7 +311,7 @@ void checkBoundaries() {
     CHECK(inverseGrayCode(grayCode(LLONG_MAX)) == LLONG_MAX);
     CHECK(xorFromZero(LLONG_MAX) == 0);
     CHECK(singleNumberTwice({LLONG_MIN, LLONG_MAX, LLONG_MAX}) == LLONG_MIN);
-    CHECK(possibleSubsetSumsBitset<1>({0, 1}).count() == 1);
+    CHECK(possibleSubsetSumsBitset({0, MAX_SUBSET_SUM + 1}).count() == 1);
 
     XorBasis full;
     for (int bit = 0; bit < full.BITS; ++bit) CHECK(full.insert(1LL << bit));
@@ -324,7 +324,7 @@ void checkBoundaries() {
     CHECK(full.hasNonEmptyZeroSubset());
 
     vector<int> units(1000, 100);
-    auto packed = possibleSubsetSumsBitset<200001>(units);
+    auto packed = possibleSubsetSumsBitset(units);
     CHECK(packed.count() == 1001);
     CHECK(packed[100000]);
     CHECK(!packed[100001]);

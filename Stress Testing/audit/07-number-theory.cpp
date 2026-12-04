@@ -301,7 +301,7 @@ void test_modular_convolutions() {
         CHECK(split_ntt::fast_ntt_poly_mul(a,b) == expected);
         CHECK(split_ntt::fast_ntt_poly_mul(a,a) == vb::polyMulB(a,a,p));
         CHECK((int)a.size() == n && (int)b.size() == m);
-        CHECK(fft_mod::convMod<p>(a,b) == expected && fft_mod::conv(a,b,p) == expected);
+        CHECK(fft_mod::convMod(a,b,p) == expected && fft_mod::conv(a,b,p) == expected);
 
         auto c = vg::randVL(n,-2*q,2*q), d = vg::randVL(m,-2*q,2*q);
         auto canon_c = c, canon_d = d;
@@ -325,7 +325,7 @@ void test_modular_convolutions() {
     for (int i = 0; i < (int)want.size(); ++i) want[i] = min({i+1,n-1,(int)want.size()-i});
     CHECK(ntt::conv(a,b) == want);
     CHECK(split_ntt::fast_ntt_poly_mul(a,b) == want);
-    CHECK(fft_mod::convMod<p>(a,b) == want);
+    CHECK(fft_mod::convMod(a,b,p) == want);
     fill(a.begin(),a.end(),-1), fill(b.begin(),b.end(),-1);
     CHECK(ntt_crt::convolution_mod_1e9p7(a,b) == want);
 }

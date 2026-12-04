@@ -396,7 +396,8 @@ void test_static(vi a) {
 
     DirectOr table{a};
     vector<tuple<int,int,int,int>> actual, reference;
-    groups::calc(n, table, [&](int i, int l, int r, int value) { actual.emplace_back(i, l, r, value); });
+    groups::calc(n, [&](int l, int r) { return table.query(l, r); },
+                 [&](int i, int l, int r, int value) { actual.emplace_back(i, l, r, value); });
     for (int i = 0; i < n; ++i) {
         int value = 0;
         for (int r = i; r < n; ++r) {

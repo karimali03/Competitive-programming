@@ -282,10 +282,12 @@ void order_and_compression() {
     CHECK(c.mp.size() == values.size());
 
     multiset<int> items(all(a));
+    set<int> unique_items(all(a));
     erase_from_set(items, [](int x) { return x % 2 == 0; });
+    erase_from_set(unique_items, [](int x) { return x % 2 == 0; });
     vector<int> odd;
     for (int x : a) if (x % 2) odd.push_back(x);
-    CHECK(vector<int>(all(items)) == odd);
+    CHECK(vector<int>(all(items)) == odd && unique_items == set<int>(all(odd)));
 }
 
 void rope_and_lines() {

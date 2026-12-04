@@ -18,8 +18,7 @@ int lower_bound(vector<int>& v, int start, int end, int val) {
 
 // First true integer in the closed range [lo,hi], or nullopt if absent.
 // ok must change from false to true at most once. O(log(width+1)) predicate calls.
-template<class Predicate>
-optional<int> first_true(int lo, int hi, Predicate ok) {
+optional<int> first_true(int lo, int hi, const function<bool(int)>& ok) {
     if (lo > hi || !ok(hi)) return nullopt;
     while (lo < hi) {
         int mid = (__int128)lo + ((__int128)hi - lo) / 2;

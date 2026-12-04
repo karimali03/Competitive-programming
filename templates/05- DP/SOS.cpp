@@ -13,14 +13,12 @@ FREQ -> SOS -> 2^(SOS) -> REV (count all subsets)
 */
 const int LOG = 20;
 const int MX = (1<<LOG);
-int dp1[MX]{};
-int dp2[MX]{};
+long long dp1[MX]{};
+long long dp2[MX]{};
  
 // In-place subset/superset zeta transform or its inverse.
 // Power-of-two length N; O(N log N) operations, O(1) extra space.
-template<class Array>
-void sos_transform(Array& a, bool supersets = false, bool inverse = false) {
-    size_t n = size(a);
+void sos_transform(long long *a, size_t n, bool supersets = false, bool inverse = false) {
     assert(n > 0 && (n & (n-1)) == 0);
     for (size_t bit = 1; bit < n; bit <<= 1) {
         for (size_t hi = bit; hi < n; ++hi) if (hi & bit) {
@@ -32,7 +30,11 @@ void sos_transform(Array& a, bool supersets = false, bool inverse = false) {
     }
 }
 
-void SOS1() { sos_transform(dp1); }
-void REV1() { sos_transform(dp1, false, true); }
-void SOS2() { sos_transform(dp2, true); }
-void REV2() { sos_transform(dp2, true, true); }
+void sos_transform(vector<long long> &a, bool supersets = false, bool inverse = false) {
+    sos_transform(a.data(), a.size(), supersets, inverse);
+}
+
+void SOS1() { sos_transform(dp1, MX); }
+void REV1() { sos_transform(dp1, MX, false, true); }
+void SOS2() { sos_transform(dp2, MX, true); }
+void REV2() { sos_transform(dp2, MX, true, true); }

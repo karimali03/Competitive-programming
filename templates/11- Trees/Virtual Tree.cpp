@@ -3,9 +3,9 @@
 // Returns DFS-ordered original vertex IDs and parent -> child arcs in original IDs.
 // Each arc can stand for several original edges. Duplicates and an empty set are OK.
 // O(k log k + k * LCA) time and O(k) space for k input marks.
-template<class Lca>
 pair<vector<int>,vector<pair<int,int>>> virtual_tree(vector<int> marked,
-        const vector<int> &in,const vector<int> &out,Lca lca){
+        const vector<int> &in, const vector<int> &out,
+        const function<int(int, int)> &lca){
     if(marked.empty()) return {};
     auto dfs_order = [&](int u,int v){ return in[u] < in[v]; };
     sort(marked.begin(),marked.end(),dfs_order);

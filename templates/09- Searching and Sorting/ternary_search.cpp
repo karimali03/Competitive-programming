@@ -1,8 +1,8 @@
 // Return an approximate maximizing point on a continuous unimodal interval.
 // Use a strict climb and strict descent outside a possible flat maximum.
 // The objective, bounds and evaluated points must be finite. O(iterations).
-template<class Fn>
-double ternary_argmax_real(double l, double r, Fn eval, int iterations = 100) {
+double ternary_argmax_real(double l, double r, const function<double(double)>& eval,
+                           int iterations = 100) {
     assert(l <= r && iterations >= 0);
     for (int i = 0; i < iterations; ++i) {
         double m1 = (2.0L*l + r) / 3, m2 = (l + 2.0L*r) / 3;
@@ -15,8 +15,7 @@ double ternary_argmax_real(double l, double r, Fn eval, int iterations = 100) {
 // Return one maximizing integer on [l,r]. The discrete objective must
 // strictly increase then strictly decrease outside a possible flat maximum.
 // O(log(width+1)) evaluations. __int128 makes the full signed domain valid.
-template<class Fn>
-int ternary_argmax_int(int l, int r, Fn eval) {
+int ternary_argmax_int(int l, int r, const function<__int128(int)>& eval) {
     assert(l <= r);
     while ((__int128)r-l > 2) {
         int third = ((__int128)r-l)/3;

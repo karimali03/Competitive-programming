@@ -7,8 +7,7 @@ const int MAXN = 2005;
 long long dp[MAXN][MAXN];
 int opt[MAXN][MAXN];
 
-template<class Cost>
-long long knuth(int n, Cost cost) {
+long long knuth(int n, const function<long long(int, int)> &cost) {
     assert(0 <= n && n <= MAXN);
     if (n == 0) return 0;
     for (int i = 0; i < n; ++i)
