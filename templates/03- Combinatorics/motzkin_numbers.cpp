@@ -46,8 +46,7 @@
        Ordered rooted trees where every node has:
          0, 1, or 2 children.
 
-       Depending on the exact tree-size convention,
-       Motzkin numbers count these structures by number of edges/nodes.
+       M[n] counts these trees with n edges (n + 1 nodes).
 
     ------------------------------------------------------------
     2) Main recurrence
@@ -186,8 +185,8 @@
 
     This lets us precompute M[0..N] in O(N).
 
-    For MOD = 1e9+7 and N < MOD, all denominators n+2
-    are invertible.
+    For MOD = 1e9+7 and N + 2 < MOD, all denominators n+2
+    are invertible. Both versions use O(N) memory and give O(1) lookup.
 
     ------------------------------------------------------------
     7) Code below
@@ -202,7 +201,9 @@
     This matches the "Arches" interpretation.
 */
 
+#ifndef int
 #include <bits/stdc++.h>
+#endif
 using namespace std;
 
 using int64 = long long;
@@ -215,6 +216,7 @@ static const int64 MOD = 1'000'000'007LL;
 // Useful when you want the recurrence in its most natural form.
 // ------------------------------------------------------------
 vector<int64> motzkin_quadratic(int N) {
+    assert(N >= 0);
     vector<int64> M(N + 1, 0);
     M[0] = 1;
 
@@ -244,6 +246,7 @@ vector<int64> motzkin_quadratic(int N) {
 // Formula below works because MOD is prime and i < MOD.
 // ------------------------------------------------------------
 vector<int64> motzkin_linear(int N) {
+    assert(0 <= N && N <= MOD - 3);
     vector<int64> M(N + 1, 0);
 
     M[0] = 1;
@@ -274,12 +277,12 @@ vector<int64> motzkin_linear(int N) {
 }
 
 
-int main() {
+signed main() {
     ios::sync_with_stdio(false);
     cin.tie(nullptr);
 
     int T;
-    cin >> T;
+    if (!(cin >> T)) return 0;
 
     vector<int> queries(T);
     int mx = 0;

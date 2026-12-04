@@ -79,6 +79,17 @@ ll catalanB(int n) { // balanced bracket sequences of length 2n: test all 2^(2n)
     return c;
 }
 
+// Enumerate Up/Down/Flat paths ending at height zero, pruning unreachable heights.
+// Start with remaining = n and height = 0. O(3^n) time, O(n) stack, n <= 12.
+ll motzkinWalksB(int remaining, int height = 0) {
+    if (remaining == 0) return height == 0;
+    if (height > remaining) return 0;
+    ll count = motzkinWalksB(remaining - 1, height)
+             + motzkinWalksB(remaining - 1, height + 1);
+    if (height > 0) count += motzkinWalksB(remaining - 1, height - 1);
+    return count;
+}
+
 // ---- set partitions ----
 void rgs(int i, int n, int used, vector<ll>& cnt) { // restricted growth strings: element i joins block 0..used (used = new block)
     if (i == n) { cnt[used]++; return; }
@@ -112,6 +123,16 @@ ll compRec(int rem, int k, int lo) { // sequences of k ints, each >= lo, summing
 }
 ll compositionsB(int n, int k, int lo) { // sequences of k ints >= lo (lo=1 compositions, lo=0 stars and bars) summing to n, n <= 15
     return compRec(n, k, lo);
+}
+
+// Enumerate ordered compositions into k parts in [lo, hi]. Require 0 <= lo <= hi.
+// O((hi-lo+2)^k) time, O(k) stack. Use k <= 7 and a small hi-lo.
+ll boundedCompositionsB(int n, int k, int lo, int hi) {
+    if (k == 0) return n == 0;
+    ll count = 0;
+    for (int x = lo; x <= min(n, hi); ++x)
+        count += boundedCompositionsB(n - x, k - 1, lo, hi);
+    return count;
 }
 
 // ---- lattice paths ----

@@ -6,6 +6,8 @@ long long der[N];
 // der[n] = number of permutations of n elements
 // where no element stays in its original position.
 // This is called a derangement.
+// Build once in O(N) time and space. Query der[n] modulo MOD for 0 <= n < N.
+// A second build resets the table.
 //
 // Base cases:
 // der[0] = 1
