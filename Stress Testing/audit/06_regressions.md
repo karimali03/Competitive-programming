@@ -40,6 +40,8 @@ clang++ -std=gnu++17 -O1 -g -DWIDE_GRAPH_TEST -fsanitize=address,undefined \
 ASAN_OPTIONS=detect_leaks=0 /tmp/acpc_graph_san 5000 1
 ```
 
+The GNU C++17 paste-context check passed all 104 compilations, covering 52 compilable snippets in both integer modes. Three prose-only files were excluded.
+
 The optimized native and widened harnesses and the widened ASan/UBSan harness each passed 5,000 seeds and 3,756,585 assertions. LeakSanitizer was disabled under ptrace. These runs include deterministic 200,000-vertex Euler and Kruskal-reconstruction chains. The harness uses the in-repository graph generator, deletion-based bridges and articulation points, reachability, exhaustive spanning trees, truth assignments, and Euler trail search. It uses small enumerators for short cycles and DAG longest paths and an explicit expanded graph for range-edge shortest paths.
 
 The harness exercises BFS (including parents), 0–1 BFS, Dijkstra, basic Bellman–Ford and Floyd, Euler trail validation and reconstruction, SCC and condensation, offline and online bridge detection, vertex blocks, 2-ECCs, basic 2-SAT, Kahn order, DAG paths, DSU updates and rollback, Prim, Kruskal and reconstruction, degree realizability, short-cycle counting, and range graphs. Some optional operations in these files have static coverage only. In particular, the signed-weight Bellman variants beyond the empty case, 2-SAT cardinality helpers, lower-bound supply flows, recursive DFS utilities, functional graph, offline dynamic connectivity, dense Prim benchmark and flow scalability still warrant targeted tests.
