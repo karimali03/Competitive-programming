@@ -1,12 +1,10 @@
-// Note: Fixed-Length Paths via Matrix Exponentiation (from cp-algorithms.com/graph/fixed_length_paths.html)
-// Given a graph with n vertices and adjacency matrix G where G[i][j] = 1 if edge i->j exists, we can count paths of length k.
-// For k=1, G gives paths of length 1. For k>1, compute G^k: entry (G^k)[i][j] is the number of paths from i to j of length k.
-// Matrix multiplication iteratively builds C_{k+1}[i][j] = sum(C_k[i][p] * G[p][j]), summing paths via intermediate vertices.
-// Using binary exponentiation, compute G^k in O(n^3 log k). In this problem, mx^(n-1) counts strings as paths of length n-1.
-// Similarly, for shortest paths of length k in a weighted graph, modify multiplication to take min(G[i][p] + G[p][j]).
+// For an adjacency matrix G, (G^k)[i][j] counts walks of exactly k edges.
+// Count parallel edges in G; G^0 is the identity and represents empty walks.
+// For minimum cost in exactly k edges, use min over A[i][p]+B[p][j], with
+// infinity for missing entries and 0 on the identity diagonal. Skip infinity sums.
 
-
-// apply permutation k times 
+// sequence and permutation share 0-based indices. output[i]=sequence[permutation[i]].
+// Applying one step costs O(n) time and space.
 vector<int> applyPermutation(vector<int> sequence, vector<int> permutation) {
     vector<int> newSequence(sequence.size());
     for(int i = 0; i < sequence.size(); i++) {
@@ -15,6 +13,7 @@ vector<int> applyPermutation(vector<int> sequence, vector<int> permutation) {
     return newSequence;
 }
 
+// Binary powering: O(n log(k+1)) time, O(n) space, k >= 0.
 vector<int> permute(vector<int> sequence, vector<int> permutation, long long k) {
     while (k > 0) {
         if (k & 1) {
@@ -24,4 +23,24 @@ vector<int> permute(vector<int> sequence, vector<int> permutation, long long k) 
         k >>= 1;
     }
     return sequence;
+}
+
+
+// O(n) time and O(n) space. Requires a true permutation and k >= 0.
+vector<int> permute_cycles(const vector<int>& sequence, const vector<int>& permutation, long long k) {
+    int n = sequence.size();
+    vector<bool> seen(n);
+    vector<int> result(n);
+    for (int start = 0; start < n; ++start) {
+        if (seen[start]) continue;
+        vector<int> cycle;
+        for (int x = start; !seen[x]; x = permutation[x]) {
+            seen[x] = true;
+            cycle.push_back(x);
+        }
+        int length = cycle.size(), shift = k % length;
+        for (int i = 0; i < length; ++i)
+            result[cycle[i]] = sequence[cycle[(i + shift) % length]];
+    }
+    return result;
 }

@@ -232,7 +232,8 @@ struct ArticPoints {
                 dfs(i, -1);
                 // Handle singular component (isolated node or simple edge)
                 // If stack is not empty after DFS (e.g. single node), pop it
-                if (!st.empty()) st.pop(); 
+                if (!st.empty()) st.pop();
+                if (adj[i].empty()) BCC.push_back({i});
             }
         }
 

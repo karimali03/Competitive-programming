@@ -1,8 +1,11 @@
+// 0-based connected tree. Build O(n log N), query O(log N).
+// Global tables O(N log N). Edges use int and path sums use long long.
 const int N = 200005;
 vector<pair<int,int>>adj[N];
-const int LOG = 17;
+const int LOG = 18;
+static_assert((1LL << LOG) >= N);
 int up[N][LOG];
-int val[N][LOG];
+long long val[N][LOG];
 int lvl[N];
 
 
@@ -17,23 +20,28 @@ void init(int n){
     }
 }
 
-int merge(int a,int b){
+long long merge(long long a,long long b){
     return a+b;
 }
 
 void dfs(int v,int p){
-    for(auto [to,w] : adj[v]){
-        if(to == p) continue;
-        lvl[to] = lvl[v] + 1;
-        up[to][0] = v;
-        val[to][0] = w;
-        for(int j = 1 ; j < LOG; j++){
-            up[to][j] = up[up[to][j-1]][j-1];
-            val[to][j] = merge(val[to][j-1],val[up[to][j-1]][j-1]);
+    vector<pair<int,int>> st = {{v,p}};
+    while (!st.empty()) {
+        auto [u,par] = st.back();
+        st.pop_back();
+        for(auto [to,w] : adj[u]){
+            if(to == par) continue;
+            lvl[to] = lvl[u] + 1;
+            up[to][0] = u;
+            val[to][0] = w;
+            for(int j = 1; j < LOG; j++){
+                up[to][j] = up[up[to][j-1]][j-1];
+                val[to][j] = merge(val[to][j-1],val[up[to][j-1]][j-1]);
+            }
+            st.push_back({to,u});
         }
-        dfs(to,v);
     }
-}   
+}
 
 void build(int root = 0){
     lvl[root] = 0;
@@ -61,17 +69,19 @@ int lca(int u,int v){
 }
 
 int get_kth(int u,int k){
+     assert(k >= 0);
+     k = min(k,lvl[u]);
      for (int j = LOG - 1; j >= 0; --j)
             if ((k >> j) & 1)  u = up[u][j];
     return u;
 }
 
-int get_dist(int u,int v){
+long long get_dist(int u,int v){
     int lc = lca(u,v);
     int dif1 = lvl[u] - lvl[lc];
     int dif2 = lvl[v] - lvl[lc];
  
-    int res = 0;
+    long long res = 0;
     for(int j = LOG-1 ; j >= 0 ; j--){
         if ((dif1 >> j) & 1) {
                 res += val[u][j];
@@ -88,6 +98,7 @@ int get_dist(int u,int v){
 int find_node(int u,int v,int idx,int lc){
     int uc = lvl[u] - lvl[lc];
     int vc = lvl[v] - lvl[lc];
+    if(idx < 0 || idx > uc + vc) return -1;
     if(idx <= uc) return get_kth(u,idx);
     return get_kth(v,vc-(idx-uc));
 }

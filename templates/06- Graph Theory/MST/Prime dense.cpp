@@ -1,4 +1,4 @@
-const double INF = 1e18; // Use a large enough value
+const double INF = numeric_limits<double>::infinity();
 
 struct Point {
     int x, y;
@@ -6,7 +6,7 @@ struct Point {
 
 // Cost function (Modify based on problem: Euclidean, Manhattan, etc.)
 double get_dist(const Point& a, const Point& b) {
-    return sqrt(pow(a.x - b.x, 2) + pow(a.y - b.y, 2));
+    return hypot((long double)a.x - b.x, (long double)a.y - b.y);
 }
 
 void solve() {
@@ -19,7 +19,7 @@ void solve() {
     vector<double> min_e(n, INF);
     vector<bool> selected(n, false);
     
-    min_e[0] = 0;
+    if (n > 0) min_e[0] = 0;
     double total_weight = 0;
 
     for (int i = 0; i < n; ++i) {
@@ -48,7 +48,7 @@ void solve() {
     cout << fixed << setprecision(9) << total_weight << "\n";
 }
 
-int main() {
+signed main() {
     ios::sync_with_stdio(0); cin.tie(0);
     solve();
     return 0;

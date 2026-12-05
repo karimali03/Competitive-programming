@@ -1,3 +1,5 @@
+// Point assignment, then sum/prefix/suffix/nonempty maximum subarray queries.
+// 0-based inclusive, O(n) build/space, O(log n) update/query. Merge in order.
 struct SegmentTree {
     struct node {
         int sum , pref , suf , ans;
@@ -13,11 +15,14 @@ struct SegmentTree {
         n = 1;
         while (n < size) n <<= 1;
         
-        neutral = { 0 , 0 ,0 , 0};
+        neutral = {0, numeric_limits<int>::lowest(), numeric_limits<int>::lowest(), numeric_limits<int>::lowest()};
         tree.assign(2 * n, neutral);
     }
 
     node merge(const node &a, const node &b) {
+        // A nonempty segment always has a prefix with sum equal to its total.
+        if (a.pref < a.sum) return b;
+        if (b.pref < b.sum) return a;
         return {
             a.sum + b.sum , 
             max(a.pref , a.sum + b.pref),
@@ -28,6 +33,7 @@ struct SegmentTree {
 
     // Build array in O(N)
     void build(const vector<int>& a) {
+        fill(tree.begin() + n, tree.end(), neutral);
         // Place leaves
         for (int i = 0; i < (int)a.size(); i++) {
             tree[n + i] = {a[i], a[i] , a[i] , a[i]};

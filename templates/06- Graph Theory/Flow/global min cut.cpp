@@ -17,29 +17,35 @@
 // Notes: Undirected graph, nonnegative weights, missing edges = 0.
 // Returns {minimum cut cost, vertices on one side}.
 
-pair<int, vi> globalMinCut(vii mat) {
-    pair<int, vi> best = {LONG_LONG_MAX, {}};
-    int n = mat.size();
-    vector<vi> co(n);
-    for (int i = 0; i < n; i++) co[i] = {i};
-    for (int ph = 1; ph < n; ph++) {
-        vi w = mat[0];
-        size_t s = 0, t = 0;
-        for (int it = 0; it < n - ph; it++) { // O(V^2) => O(E log V) with prio. queue
-            w[t] = LONG_LONG_MIN;
-            s = t, t = max_element(all(w)) - w.begin();
-            for(int i = 0; i < n; i++) w[i] += mat[t][i];
+// O(n^3) time, O(n^2) space. n>=2, symmetric nonnegative matrix, zero diagonal.
+// Sum of capacities must fit long long. Return side is nonempty and proper.
+pair<long long, vi> globalMinCut(vector<vector<long long>> mat) {
+    int n=mat.size(); assert(n>=2);
+    vi active(n); iota(active.begin(),active.end(),0);
+    vector<vi> groups(n);
+    for(int i=0;i<n;i++) groups[i]={i};
+    pair<long long,vi> best={LLONG_MAX,{}};
+    while(active.size()>1) {
+        vector<long long> w(n);
+        vector<bool> used(n);
+        int prev=-1;
+        for(int i=0;i<(int)active.size();i++) {
+            int v=-1;
+            for(int u:active) if(!used[u] && (v==-1 || w[u]>w[v])) v=u;
+            if(i+1==(int)active.size()) {
+                if(best.second.empty() || w[v]<best.first) best={w[v],groups[v]};
+                for(int u:active) if(u!=v && u!=prev)
+                    mat[prev][u]=mat[u][prev]=mat[prev][u]+mat[v][u];
+                groups[prev].insert(groups[prev].end(),groups[v].begin(),groups[v].end());
+                active.erase(find(active.begin(),active.end(),v));
+                break;
+            }
+            used[v]=true; prev=v;
+            for(int u:active) if(!used[u]) w[u]+=mat[v][u];
         }
-        best = min(best, {w[t] - mat[t][t], co[t]});
-        co[s].insert(co[s].end(), all(co[t]));
-        for (int i = 0; i < n; i++) mat[s][i] += mat[t][i];
-        for (int i = 0; i < n; i++) mat[i][s] = mat[s][i];
-        mat[0][t] = LONG_LONG_MIN;
     }
     return best;
 }
-
-
 
 // Directed Global Min Cut: O(V * T_flow)
 // Divide vertices into 2 nonempty groups, minimizing outgoing cut capacity.

@@ -2,6 +2,8 @@
 
 My C++ library for ICPC and Codeforces: algorithm templates organized by topic, a stress-testing kit for finding wrong answers fast, and solutions from contests, gyms and training sheets.
 
+[ACPC audit report](ACPC-AUDIT.md)
+
 ```
 .
 ├── templates/        algorithm templates, one folder per topic
@@ -13,6 +15,8 @@ My C++ library for ICPC and Codeforces: algorithm templates organized by topic, 
 ---
 
 ## Templates
+
+The snippets use ordinary functions and structs with explicit types. Standard library containers and typed callbacks keep their usual C++ syntax. Results that can be absent use a `bool` return with an output parameter or a result struct with a success flag.
 
 | # | Topic | Highlights |
 |---|---|---|
@@ -26,7 +30,7 @@ My C++ library for ICPC and Codeforces: algorithm templates organized by topic, 
 | 08 | [Range Queries](<templates/08- Range Queries>) | Segment tree (recursive & iterative), BIT, sqrt decomposition, binary lifting, monotonic stack, 2D prefix sums |
 | 09 | [Searching and Sorting](<templates/09- Searching and Sorting>) | Binary / ternary / parallel binary search, two pointers, inversions, counting sort |
 | 10 | [String Processing](<templates/10- String Processing>) | KMP, Z-function, Manacher, hashing, Aho–Corasick, suffix automaton |
-| 11 | [Trees](<templates/11- Trees>) | LCA, HLD (vertex & edge), rerooting DP, DSU on tree (sack), small-to-large merging |
+| 11 | [Trees](<templates/11- Trees>) | LCA, HLD, [centroid decomposition](<templates/11- Trees/Centroid>), rerooting DP, DSU on tree, small-to-large merging |
 | 12 | [General Ideas](<templates/12- general ideas>) | Dilworth, diagonal tricks, min cost |
 | 13 | [Game Theory](<templates/13 - Game Theory>) | Strategy-stealing argument |
 | 14 | [Miscellaneous](<templates/14- Miscellaneous>) | Interactive template, randomizer, mex, overflow checks, sliding window, I/O helpers |
@@ -41,19 +45,23 @@ Find the bug when you get WA: compare your solution against a slow brute force o
 cd "Stress Testing"
 # write sol.cpp (your solution), brute.cpp (slow but correct), gen.cpp (random input), chk.cpp (checker)
 ./stress.sh sol brute gen chk
+# Run up to 3000 tests starting at seed 51, stopping on the first failure.
+./stress.sh sol brute gen chk 3000 51
 ```
 
 ```
 AC 1
 AC 2
 ...
-WA on test 7  (rerun this test: ./gen 7)
+Checker rejected seed 7
 8 -2
 -2 1 -1 -1 1 2 1 -1
+Reproduction files and binaries: /tmp/cp-stress.XXXXXX
 ```
 
-- The test number is the generator's seed, so `./gen 7` always prints the same failing test.
+- The runner passes the seed to the generator. Run `./gen 7` from the printed reproduction directory to recreate the input. The directory also keeps the input, outputs and compiled programs.
 - `chk.cpp` gets `in.txt out.txt ans.txt` and returns 0 if the answer is accepted. Use it when a problem allows several correct answers; otherwise just compare tokens.
+- The runner exits nonzero on a compilation failure, failed program, or rejected result. It builds and runs in a temporary directory, leaving your working files alone.
 
 ### `lib/`: ready-made generators and brute forces
 

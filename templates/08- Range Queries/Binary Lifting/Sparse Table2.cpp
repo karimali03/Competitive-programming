@@ -1,3 +1,6 @@
+// Static 1-based argmax, with ties going to the leftmost index.
+// Supply an array a[] before copying; 1 <= n < N.
+// Build O(n log n), query O(1), storage O(N * LOG); range [l,r] is nonempty.
 const int N = 200005;
 const int LOG = 20;
 int rmq[N][LOG];  

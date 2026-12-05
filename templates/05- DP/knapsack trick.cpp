@@ -1,60 +1,29 @@
-const int MOD = 1e9+7;
+const int MOD = 1e9 + 7;
+
+// Multiply by (1 + x^w) modulo MOD, keeping degrees 0..capacity.
+void knapsack_add_one(vi& dp, int w) {
+    assert(w >= 0);
+    for (int j = (int)dp.size()-1; j >= w; --j)
+        dp[j] = (dp[j] + dp[j-w]) % MOD;
+}
+
+// Divide by the factor of one known occurrence. For w=0 the factor is 2.
+void knapsack_remove_one(vi& dp, int w) {
+    assert(w >= 0);
+    if (w == 0) {
+        for (int& x : dp) x = 1LL * x * ((MOD+1)/2) % MOD;
+        return;
+    }
+    for (int j = w; j < (int)dp.size(); ++j)
+        dp[j] = (dp[j] - dp[j-w] + MOD) % MOD;
+}
+
+// Entry j counts subsets of item indices whose weight totals exactly j.
+// Weights are nonnegative. O((weights.size()+1)*(mx+1)) time, O(mx+1) DP space.
 vi knapsack_trick(int mx, vi weights) {
-    vi frq(mx + 1);
-    vi bulk;
-    for(auto w : weights) frq[w]++;
-    
-    for(int w = 1; w <= mx; w++) { 
-        if(!frq[w]) continue;
-        int cnt = frq[w];
-        
-        // Reserve 3 singles 
-        int singles = min(3ll, cnt);
-        for(int k = 0; k < singles; k++) bulk.push_back(w); 
-        
-        cnt -= singles;
-        
-        // Binary Decomposition
-        long long pw = 1;
-        while(cnt >= pw) {
-            bulk.push_back(w * pw);
-            cnt -= pw;
-            pw *= 2;
-        }
-        if(cnt > 0) bulk.push_back(w * cnt);
-    }
-
-    // 3. Build Base DP using COMPRESSED items
-    vi dp(mx + 1, 0);
+    assert(mx >= 0);
+    vi dp(mx+1);
     dp[0] = 1;
-    
-
-    for(int val : bulk) { // (MX SQRT(MX)
-        for(int j = mx; j >= val; j--) {
-            dp[j] = (dp[j] + dp[j - val]);
-            if(dp[j] >= MOD) dp[j] -= MOD;
-        }
-    }
-
-    // 4. Removal and Query Phase
-    for(int w = 1; w <= mx; w++) {
-        if(frq[w] == 0) continue;
-        
-        // A. Remove ONE instance of 'w'
-        for(int j = w; j <= mx; j++) {
-            dp[j] = dp[j] - dp[j - w];
-            if(dp[j] < 0) dp[j] += MOD;
-        }
-
-        // B. YOUR LOGIC HERE 
-        // ...
-
-        // C. Restore (Add 'w' back)
-        for(int j = mx; j >= w; j--) {
-            dp[j] = dp[j] + dp[j - w];
-            if(dp[j] >= MOD) dp[j] -= MOD;
-        }
-    }
-    
-    return dp; 
+    for (int w : weights) knapsack_add_one(dp, w);
+    return dp;
 }

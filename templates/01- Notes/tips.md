@@ -1,16 +1,11 @@
-==============================================================================
-         THE CP PROBLEM SOLVING PROTOCOL: A STRUCTURED FRAMEWORK
-==============================================================================
+# Problem-solving protocol
 
-[PHASE 0]: MENTAL SETUP
-------------------------------------------------------------------------------
+## Phase 0. Mental setup
 1. DO NOT TOUCH THE KEYBOARD YET.
 2. Open your paper/whiteboard.
 3. Remind yourself: "I am not looking for code. I am looking for a function."
 
-==============================================================================
-[PHASE 1]: INVESTIGATION & SIMULATION (THE "WHAT")
-==============================================================================
+## Phase 1. Investigation and simulation
 
 A. DECODE THE STATEMENT
    - What is GIVEN? (Input type, constraints).
@@ -33,27 +28,21 @@ C. IDENTIFY PROPERTIES
    - Symmetry: Can I solve half and reflect it?
    - Parity: Do odd/even numbers behave differently?
 
-==============================================================================
-[PHASE 2]: COMPLEXITY BUDGET (THE "LIMITS")
-==============================================================================
+## Phase 2. Complexity budget
 
-Look at Max N and determine your target Algorithm:
+Estimate the actual operation count and memory across all test cases. The scales below are starting points for simple operations. Heap, tree, and hash-table operations have different constants from array scans.
 
-| Max N      | Target Time   | Likely Techniques                            |
-|------------|---------------|----------------------------------------------|
-| 10^18      | O(log N)      | Binary Search, Matrix Expo, Math Formula     |
-| 10^8       | O(N)          | Greedy, Two Pointers, Prefix Sum, Hashing    |
-| 4*10^7     | O(N log N)    | Sorting, Binary Search, Segment Tree, Set    |
-| 10^4       | O(N^2)        | Standard DP, Shortest Path (Dense)           |
-| 500        | O(N^3)        | Floyd-Warshall, 3D DP, Matrix Ops            |
-| 90         | O(N^4)        | Heavy Pruning, Max Flow (sometimes)          |
-| 40         | O(2^(N/2))    | Meet-in-the-Middle                           |
-| 20         | O(2^N)        | Bitmask DP, Backtracking, Recursion          |
-| 11         | O(N!)         | Permutations, Brute Force                    |
+| Example input scale | Work to consider | Typical technique |
+| --- | --- | --- |
+| 10¹⁸ | Logarithmic in the numeric bound | Binary search on the answer, exponentiation |
+| 10⁵ to 10⁶ | Linear or O(n log n) | Two pointers, sorting, prefix sums |
+| A few thousand | O(n²) | Pair enumeration, DP |
+| A few hundred | O(n³) | Floyd–Warshall, cubic DP |
+| 40 | O(2^(n/2)) | Meet in the middle |
+| 20 | O(n · 2^n) or O(2^n) | Bitmask DP, subset enumeration |
+| 10 or 11 | O(n!) if each candidate is cheap | Permutations |
 
-==============================================================================
-[PHASE 3]: BRAINSTORMING STRATEGIES (THE "HOW")
-==============================================================================
+## Phase 3. Brainstorming
 
 ASK THESE QUESTIONS TO UNBLOCK YOUR MIND:
 
@@ -82,9 +71,7 @@ ASK THESE QUESTIONS TO UNBLOCK YOUR MIND:
    - DECISION (Yes/No)? -> Greedy, Graph Reachability, 2-SAT.
    - FIND ANY? -> Constructive, Greedy.
 
-==============================================================================
-[PHASE 4]: ALGORITHM SELECTION TOOLKIT
-==============================================================================
+## Phase 4. Algorithm selection
 
 [SEARCH]
 - Binary Search (on answer or array)
@@ -98,7 +85,7 @@ ASK THESE QUESTIONS TO UNBLOCK YOUR MIND:
 - Optimization? (SOS DP, Matrix Expo)
 
 [GRAPHS]
-- Shortest Path: BFS (unweighted), Dijkstra (weighted positive), Bellman (negative).
+- Shortest Path: BFS (unweighted), Dijkstra (nonnegative weights), Bellman (negative).
 - Connectivity: DFS, BFS, DSU (Union-Find).
 - Tree Algos: LCA, Diameter, Rerooting.
 - Flow: Max Flow / Min Cut (Bipartite Matching).
@@ -113,15 +100,13 @@ ASK THESE QUESTIONS TO UNBLOCK YOUR MIND:
 - Combinatorics: nCr, Inclusion-Exclusion.
 - Geometry: Convex Hull, Sweep Line.
 
-==============================================================================
-[PHASE 5]: VERIFICATION & DEBUGGING (THE "CHECK")
-==============================================================================
+## Phase 5. Verification and debugging
 
 BEFORE SUBMITTING:
 1. "Did I remove the debug prints?"
 2. "Did I use Long Long where necessary?" (Overflow check).
 3. "Did I handle N=0 or N=1?" (Corner cases).
-4. "Is my complexity within the table limits?"
+4. "Does my operation and memory estimate fit the judge limits?"
 
 IF WRONG ANSWER (WA):
 1. Don't change random code.
@@ -135,9 +120,7 @@ IF TIME LIMIT EXCEEDED (TLE):
 3. Are you creating new objects/vectors inside a tight loop?
 4. Can you precompute values (Prefix Sums, Factorials)?
 
-==============================================================================
-[FINAL REMINDER]
+## Final reminder
 KISS: Keep It Simple, Stupid.
 If the solution requires 200 lines for a Div2 B problem, you are likely wrong.
 Look for the simpler observation.
-==============================================================================

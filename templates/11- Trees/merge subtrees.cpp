@@ -1,64 +1,32 @@
-// Tree DP + Knapsack Merge
-// dp[x] = answer using exactly x resources/items/nodes
+// Maximum weight of a connected k-vertex subset containing root, for each k.
+// 0-based tree. The empty selection has value 0 and a nonempty selection
+// includes root. Result has min(k,n)+1 entries. Values and sums fit long long
+// and must be greater than NEG. O(n*k) time, O(n) extra space.
+const long long NEG = numeric_limits<long long>::lowest();
 
-const ll NEG = -(1LL << 60);
+vector<long long> tree_knapsack(const vii &g,const vector<long long> &value,int k,int root = 0){
+    assert(k >= 0 && value.size() == g.size());
+    k = min(k,(int)g.size());
+    if (k == 0) return {0};
 
-vi sz(n);
-
-function<vector<ll>(int,int)> dfs = [&](int u, int p) -> vector<ll> {
-
-    vector<ll> dp(k + 1, NEG);
-
-    // -------------------------
-    // Base case: node u alone
-    // -------------------------
-
-    dp[0] = 0;
-
-    // Example if choosing u:
-    // dp[1] = value[u];
-
-    int cur = 0;
-    sz[u] = 1;
-
-    for (int v : g[u]) {
-        if (v == p) continue;
-
-        auto cdp = dfs(v, u);
-
-        vector<ll> ndp(k + 1, NEG);
-
-        // a = amount already taken
-        for (int a = 0; a <= cur; a++) {
-
-            if (dp[a] == NEG) continue;
-
-            // b = amount taken from child v
-            for (int b = 0;
-                 b <= min(k - a, sz[v]);
-                 b++) {
-
-                if (cdp[b] == NEG) continue;
-
-                // -------------------------
-                // Knapsack Merge
-                // -------------------------
-
-                ndp[a + b] = max(
-                    ndp[a + b],
-                    dp[a] + cdp[b]
-                );
-            }
+    function<vector<long long>(int,int)> dfs = [&](int u,int p){
+        vector<long long> dp = {NEG,value[u]};
+        for(int v : g[u]) if(v != p){
+            auto child = dfs(v,u);
+            int a_max = dp.size()-1, b_max = child.size()-1;
+            vector<long long> next(min(k,a_max+b_max)+1,NEG);
+            copy(dp.begin(),dp.end(),next.begin());
+            // Including any vertex from v's side requires taking v.
+            for(int a = 1; a <= a_max; a++)
+                for(int b = 1; b <= min(k-a,b_max); b++)
+                    next[a+b] = max(next[a+b],dp[a]+child[b]);
+            dp.swap(next);
         }
-
-        cur = min(k, cur + sz[v]);
-        sz[u] += sz[v];
-
-        dp.swap(ndp);
-    }
-
-    return dp;
-};
+        dp[0] = 0;
+        return dp;
+    };
+    return dfs(root,-1);
+}
 
 /*
 Sometimes `dp[u][amount]` is not enough because the parent needs extra information about node `u`.

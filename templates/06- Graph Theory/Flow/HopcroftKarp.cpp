@@ -1,6 +1,6 @@
 /*
 Hopcroft-Karp — Bipartite Maximum Matching
-O(E sqrt(V))
+O((V+E) sqrt(V)) time, O(V+E) space. Each phase scans the left vertices.
 
 ml[u] = right matched with left u
 mr[v] = left matched with right v
@@ -30,6 +30,7 @@ struct HopcroftKarp {
     int n, m;
     vector<vector<int>> g;
     vector<int> ml, mr, dist;
+    int shortest;
 
     HopcroftKarp(int n, int m)
         : n(n), m(m), g(n), ml(n, -1), mr(m, -1), dist(n) {}
@@ -49,17 +50,18 @@ struct HopcroftKarp {
             }
         }
 
-        bool found = false;
+        shortest = INT_MAX;
 
         while (!q.empty()) {
             int u = q.front();
             q.pop();
+            if(dist[u] >= shortest) continue;
 
             for (int v : g[u]) {
                 int nxt = mr[v];
 
                 if (nxt == -1)
-                    found = true;
+                    shortest = dist[u]+1;
                 else if (dist[nxt] == -1) {
                     dist[nxt] = dist[u] + 1;
                     q.push(nxt);
@@ -67,15 +69,15 @@ struct HopcroftKarp {
             }
         }
 
-        return found;
+        return shortest != INT_MAX;
     }
 
     bool dfs(int u) {
         for (int v : g[u]) {
             int nxt = mr[v];
 
-            if (nxt == -1 ||
-                (dist[nxt] == dist[u] + 1 && dfs(nxt))) {
+            if ((nxt == -1 && dist[u]+1 == shortest) ||
+                (nxt != -1 && dist[nxt] == dist[u] + 1 && dfs(nxt))) {
 
                 ml[u] = v;
                 mr[v] = u;
@@ -88,7 +90,7 @@ struct HopcroftKarp {
     }
 
     int max_matching() {
-        int ans = 0;
+        int ans = count_if(ml.begin(),ml.end(),[](int v){return v!=-1;});
 
         while (bfs()) {
             for (int u = 0; u < n; u++)
@@ -157,6 +159,30 @@ struct HopcroftKarp {
         return {left_cover, right_cover};
     }
     
+    // After maximum matching, complement of minimum vertex cover. O(V+E).
+    pair<vector<int>,vector<int>> max_independent_set() {
+        auto [a,b]=min_vertex_cover();
+        vector<bool> A(n),B(m);
+        for(int u:a) A[u]=true;
+        for(int v:b) B[v]=true;
+        a.clear(); b.clear();
+        for(int u=0;u<n;u++) if(!A[u]) a.push_back(u);
+        for(int v=0;v<m;v++) if(!B[v]) b.push_back(v);
+        return {a,b};
+    }
+
+    // For DAG split graph only (n=m, edge u_L->v_R iff original arc u->v).
+    // Returns disjoint paths covering every vertex; call max_matching first. O(n).
+    vector<vector<int>> dag_path_cover() {
+        assert(n==m);
+        vector<vector<int>> paths;
+        for(int u=0;u<n;u++) if(mr[u]==-1) {
+            paths.push_back({});
+            for(int v=u;v!=-1;v=ml[v]) paths.back().push_back(v);
+        }
+        return paths;
+    }
+
     // LEFT vertices that can become unmatched
     vector<bool> left_swappable() {
         vector<bool> vis(n);
@@ -230,8 +256,7 @@ struct HopcroftKarp {
         }
 
         return vis;
-    }  
-};
+    }
 
 
 /*
@@ -263,7 +288,8 @@ array<int,3> matching_stats() {
 
     return {
         M,
-        accumulate(L.begin(), L.end(), 0LL),
-        accumulate(R.begin(), R.end(), 0LL)
+        (int)count(L.begin(), L.end(), true),
+        (int)count(R.begin(), R.end(), true)
     };
 }
+};

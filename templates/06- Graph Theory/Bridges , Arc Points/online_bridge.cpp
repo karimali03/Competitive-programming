@@ -116,8 +116,8 @@ void solve(int test_case) {
         int a,b,c; cin>>a>>b>>c; b--,c--;
         if(a == 1) add_edge(b,c);
         else{
-            if(find_2ecc(b) == find_2ecc(c)) YES; // cycle
-            else NO;
+            if(find_2ecc(b) == find_2ecc(c)) cout << "YES" << ln; // same 2-edge component
+            else cout << "NO" << ln;
         }
     }
 }

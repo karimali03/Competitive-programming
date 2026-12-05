@@ -1,3 +1,4 @@
+// Build/space O(n); get/merge/component_size/same amortized O(alpha(n)).
 struct dsu {
     vector<int> size, par;
     int cc;
@@ -22,4 +23,6 @@ struct dsu {
         return true;
     }
 
+    bool same(int x,int y) { return get(x)==get(y); }
+    int component_size(int x) { return size[get(x)]; }
 };

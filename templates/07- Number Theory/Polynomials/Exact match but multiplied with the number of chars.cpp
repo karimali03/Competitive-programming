@@ -1,5 +1,5 @@
 using cd = complex<double>;
-const double PI = acos(-1);
+const double fft_pi = acos(-1.0);
 
 void fft(vector<cd> & a, bool invert) {
     int n = a.size();
@@ -15,7 +15,7 @@ void fft(vector<cd> & a, bool invert) {
     }
 
     for (int len = 2; len <= n; len <<= 1) {
-        double ang = 2 * PI / len * (invert ? -1 : 1);
+        double ang = 2 * fft_pi / len * (invert ? -1 : 1);
         cd wlen(cos(ang), sin(ang));
         for (int i = 0; i < n; i += len) {
             cd w(1);
@@ -54,10 +54,17 @@ vector<int> multiply(vector<int> const& a, vector<int> const& b) {
     return result;
 }
 
-void solve(int tc) {
-
-    string s, patt; cin >> s >> patt;
+// O(26 N log N) time and O(N) space. Text is lowercase; pattern may also contain *.
+// Returns all full 0-based alignments. A wildcard consumes exactly one character.
+vector<int> wildcard_matches(const string& s, const string& patt) {
     int n = (int)s.length(), m = (int)patt.length();
+    if (m == 0) {
+        vector<int> all_positions(n + 1);
+        iota(all_positions.begin(), all_positions.end(), 0);
+        return all_positions;
+    }
+    if (m > n) return {};
+
 
     vector<int> poly1(n), poly2(m);
 
@@ -71,23 +78,27 @@ void solve(int tc) {
             poly2[j] = (patt[m-j-1] - 'a') == i;
         }
         vector<int> ans = multiply(poly1, poly2);
-        for (int j = 0; j < n; ++j) {
+        for (int j = 0; j <= n - m; ++j) {
             ans_match[j] += ans[m-1+j];
         }
     }
 
 
-    int tot = 0;
     vector<int> pos;
     int wild_cnt = (int)count(patt.begin(), patt.end(), '*');
-    for (int i = 0; i < n; ++i) {
+    for (int i = 0; i <= n - m; ++i) {
         if(ans_match[i] == m - wild_cnt) {
-            ++tot;
             pos.push_back(i);
         }
     }
 
-    cout << tot << "\n";
+    return pos;
+}
+
+void solve(int) {
+    string s, patt; cin >> s >> patt;
+    auto pos = wildcard_matches(s, patt);
+    cout << pos.size() << "\n";
     for(auto & p : pos) cout << p << " ";
     cout << "\n";
 

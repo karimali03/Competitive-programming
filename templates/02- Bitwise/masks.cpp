@@ -1,3 +1,6 @@
+// All operations below take O(1) time and space on a 64-bit machine.
+#ifndef ACPC_BITWISE_MASK_HELPERS
+#define ACPC_BITWISE_MASK_HELPERS
 // Return a mask with the lowest k bits set.
 // Examples: k=0 -> 0, k=5 -> 11111. For signed ll, k is capped at 63 bits.
 ll lowBitsMask(int k) {
@@ -5,6 +8,13 @@ ll lowBitsMask(int k) {
     if (k >= 63) return LLONG_MAX;
     return (1LL << k) - 1;
 }
+
+// Return true if every set bit in sub also exists in superMask.
+bool isSubmask(ll sub, ll superMask) {
+    assert(sub >= 0 && superMask >= 0);
+    return (sub & superMask) == sub;
+}
+#endif
 
 // Extract the inclusive bit range [left, right] and move it down to bit 0.
 // Use when a problem packs several fields inside one integer.
@@ -30,13 +40,6 @@ ll clearFromIThroughMSB(ll x, int i) {
     if (i <= 0) return 0;
     if (i >= 63) return x;
     return x & lowBitsMask(i);
-}
-
-// Return true if every set bit in sub also exists in superMask.
-// Use when masks represent sets and you need sub is contained in super.
-bool isSubmask(ll sub, ll superMask) {
-    assert(sub >= 0 && superMask >= 0);
-    return (sub & superMask) == sub;
 }
 
 // Return true if a and b have no common set bit.

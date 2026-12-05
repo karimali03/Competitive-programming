@@ -51,7 +51,7 @@ vector < int > fast_ntt_poly_mul(vector < int > &a, vector < int> &b, int x)
 
     if((n <= lim) || (n & 1))
     {
-        vector <unsigned ll> ans2(2*n);
+        vector <unsigned long long> ans2(2*n);
         for(int i = 0; i < n; i++)
         {
             for(int j = 0; j < n; j++) ans2[i + j] += (ll) a[i] * b[j];
@@ -88,9 +88,13 @@ vector < int > fast_ntt_poly_mul(vector < int > &a, vector < int> &b, int x)
     return ans;
 }
 
+// Large convolution modulo 998244353 for inputs in [0,special_mod).
+// Length is padded to an even multiple until each leaf has at most 64 entries.
+// O(N log N) time and O(N) temporary storage; retains both inputs.
 vector < int > fast_ntt_poly_mul(vector < int > &a, vector < int > &b)
 {
     int n1 = a.size(), n2 = b.size();
+    if (n1 == 0 || n2 == 0) return {};
     int len = n1 + n2 - 1;
     int x = 1;
     while((lim << x) < len) ++x;

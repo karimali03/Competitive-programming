@@ -1,3 +1,5 @@
+// Point assignment and inclusive 0-based maximum, with rightmost-index tie break.
+// Build/space O(n), point update O(B), query O(B + n/B).
 /*
  Index-to-Block:
    - block_id = idx / block_size
@@ -19,8 +21,8 @@ struct SQRT{
     SQRT(vi &v){
         val = v;
         n = v.size();
-        nb = ((n-1)/B)+1;
-        blocks = vector<pair<int,int>>(nb,pair<int,int>(-1,-1));
+        nb = (n + B - 1) / B;
+        blocks = vector<pair<int,int>>(nb,make_pair(numeric_limits<int>::lowest(), (int)-1));
         for(int i = 0;i < n ; i++){
             auto cur = make_pair(v[i],i);
             blocks[i/B] = max(blocks[i/B],cur);
@@ -30,6 +32,7 @@ struct SQRT{
     void update(int x,int y){
         auto rng = blk_rng(x/B);
         val[x] = y;
+        blocks[x / B] = {numeric_limits<int>::lowest(), -1};
         for(int i = rng.first ; i  < rng.second ; i++){
             auto cur = make_pair(val[i],i);
             blocks[i/B] = max(blocks[i/B],cur);
@@ -38,7 +41,7 @@ struct SQRT{
 
     pair<int,int> query(int l,int r){
         int x = l / B , y = r / B;
-        pair<int,int> ret = make_pair(-1,-1);
+        pair<int,int> ret = make_pair(numeric_limits<int>::lowest(), (int)-1);
         if(x == y){
             for(int  i = l ; i <= r ; i++){
                 auto cur = make_pair(val[i],i);

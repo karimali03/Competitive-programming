@@ -1,45 +1,26 @@
-/*
-=============================================================================
-O(K) COMBINATORICS: Pick subsets of size 2 or 3 from DIFFERENT groups
-=============================================================================
-Problem: Given an array of group sizes (ch), find the number of ways to pick 
-2 or 3 items such that no two items come from the same group.
-
-Naive: O(K^3) with nested loops or Generating Functions (Polynomials).
-Optimal: O(K) using a running history state.
-
-CRITICAL RULE: Always update in REVERSE order (triples -> pairs -> sum). 
-If you update `sum` first, a group's elements will multiply against themselves, 
-violating the rule that items must come from *different* groups.
-=============================================================================
-*/
-
-// ch contains the sizes of the different groups/components
-int sum = 0, pairs = 0, triples = 0;
-
-for (int s : ch) {
-    // 1. Triplets: This group (s) joins any valid pair formed by PREVIOUS groups
-    triples += s * pairs; 
-    
-    // 2. Pairs: This group (s) joins any single item from PREVIOUS groups
-    pairs += s * sum;     
-    
-    // 3. Sum: Add this group to the history pool for FUTURE groups to use
-    sum += s;             
-}
-
-// Result:
-// pairs   = total valid subsets of size 2
-// triples = total valid subsets of size 3
-
-/* 
-GENERALIZATION FOR SIZE M (DP Approach):
-vector<int> dp(M + 1, 0);
-dp[0] = 1;
-for (int s : ch) {
-    for (int i = M; i >= 1; i--) {
-        dp[i] += s * dp[i - 1];
+// Choose items from distinct groups. ch contains nonnegative group sizes.
+// Return {number of pairs, number of triples}. O(ch.size()) time, O(1) space.
+// The running sum, pair and triple counts must fit long long.
+pair<long long, long long> countPairsAndTriples(const vector<int>& ch) {
+    long long sum = 0, pairs = 0, triples = 0;
+    for (int s : ch) {
+        // Each coefficient uses only the groups processed before this one.
+        triples += s * pairs;
+        pairs += s * sum;
+        sum += s;
     }
+    return {pairs, triples};
 }
-// dp[i] contains the number of valid subsets of size i.
-*/
+
+// Count ways of choosing exactly k items. k = 0 gives 1.
+// O(ch.size() * k) time, O(k) space. Every stored coefficient must fit long long.
+// This extracts [x^k] from the product of (1 + ch[i] * x).
+long long countFromDistinctGroups(const vector<int>& ch, int k) {
+    if (k < 0 || (size_t)k > ch.size()) return 0;
+    vector<long long> dp(k + 1);
+    dp[0] = 1;
+    for (int s : ch)
+        for (int i = k; i >= 1; --i)
+            dp[i] += s * dp[i - 1];
+    return dp[k];
+}

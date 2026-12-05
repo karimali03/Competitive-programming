@@ -1,3 +1,7 @@
+// O(VE + (A+1)*(V+E)log(V+E)) time and O(V+E) memory, A = augmentations.
+// Successive shortest paths: no negative-cost residual cycles initially (including disconnected ones).
+// Throws on a reachable negative cycle; not a general cycle-canceling circulation solver.
+// All intermediate costs and products must fit ll and shortest distances fit (-4e18,4e18).
 /*
 Min-Cost Max-Flow
 
@@ -35,7 +39,9 @@ Useful for:
 edge_flow(u,id):
     original capacity - residual capacity
 */
+#ifndef ll
 using ll = long long;
+#endif
 struct MCMF {
     struct Edge {
         int to, rev;
@@ -50,9 +56,10 @@ struct MCMF {
 
     // returns edge index inside g[u]
     int add_edge(int u, int v, ll cap, ll cost) {
+        assert(cap >= 0 && cost != LLONG_MIN);
         int id = g[u].size();
 
-        g[u].push_back({v, (int)g[v].size(), cap, cost, cap});
+        g[u].push_back({v, (int)g[v].size() + (u==v), cap, cost, cap});
         g[v].push_back({u, id, 0, -cost, 0});
 
         if (cost < 0) has_neg = true;
@@ -64,18 +71,21 @@ struct MCMF {
         return g[u][id].org - g[u][id].cap;
     }
 
-    pair<ll,ll> min_cost_flow(int s, int t, ll need = 4e18) {
+    pair<ll,ll> min_cost_flow(int s, int t, ll need = LLONG_MAX, bool only_profitable = false) {
+        assert(s != t && need >= 0);
         const ll INF = 4e18;
 
         vector<ll> pot(n), dist(n);
         vector<int> pv(n), pe(n);
 
         // Initial potentials if original negative edges exist
-        if (has_neg) {
+        bool residual_neg = false;
+        for(auto &es:g) for(auto &e:es) if(e.cap && e.cost<0) residual_neg=true;
+        if (residual_neg) {
             fill(pot.begin(), pot.end(), INF);
             pot[s] = 0;
 
-            for (int it = 0; it < n - 1; it++) {
+            for (int it = 0; it < n; it++) {
                 bool changed = false;
 
                 for (int u = 0; u < n; u++) {
@@ -90,6 +100,7 @@ struct MCMF {
                 }
 
                 if (!changed) break;
+                if(it==n-1) throw domain_error("reachable negative-cost cycle");
             }
 
             for (auto &x : pot)
@@ -138,6 +149,8 @@ struct MCMF {
                 if (dist[v] < INF)
                     pot[v] += dist[v];
 
+            // Path's original marginal cost after updating potentials.
+            if(only_profitable && pot[t]-pot[s]>=0) break;
             ll f = need - flow;
 
             for (int v = t; v != s; v = pv[v])
@@ -157,11 +170,15 @@ struct MCMF {
 
         return {flow, cost};
     }
-};
-
+    // Optional flow: send only units with strictly negative marginal cost.
+    // Negate profits when adding edges. Returns {flow, cost}.
+    pair<ll,ll> min_cost_profitable_flow(int s,int t,ll limit=LLONG_MAX) {
+        return min_cost_flow(s,t,limit,true);
+    }
 
 // decompose the final s-t flow into paths
 vector<pair<vector<int>, ll>> get_flow_paths(int s, int t) {
+    assert(s != t);
     vector<vector<ll>> used(n);
 
     for (int u = 0; u < n; u++) {
@@ -223,3 +240,4 @@ vector<pair<vector<int>, ll>> get_flow_paths(int s, int t) {
 
     return paths;
 }
+};

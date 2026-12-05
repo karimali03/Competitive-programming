@@ -1,21 +1,10 @@
-// Function to safely calculate (a * b) % m without overflow.
-// This is necessary when a, b, and m are close to the long long limit.
+// All moduli must be positive. Residues can be negative.
 long long modular_multiply(long long a, long long b, long long m) {
-    long long result = 0;
-    a %= m;
-    while (b > 0) {
-        // If b is odd, add a to the result
-        if (b % 2 == 1) {
-            result = (result + a) % m;
-        }
-        // Double a and halve b
-        a = (a * 2) % m;
-        b /= 2;
-    }
-    return result;
+    long long res = (__int128_t)a * b % m;
+    return res < 0 ? res + m : res;
 }
 
-// Function to find the Extended GCD of a and b
+// Nonnegative gcd of a,b >= 0, with a*x+b*y=g.
 long long extendedGcd(long long a, long long b, long long &x, long long &y) {
     if (a == 0) {
         x = 0;
@@ -23,50 +12,31 @@ long long extendedGcd(long long a, long long b, long long &x, long long &y) {
         return b;
     }
     long long x1, y1;
-    long long gcd = extendedGcd(b % a, a, x1, y1);
+    long long g = extendedGcd(b % a, a, x1, y1);
     x = y1 - (b / a) * x1;
     y = x1;
-    return gcd;
+    return g;
 }
 
-// Function to solve a system of congruences using the Chinese Remainder Theorem.
-// Returns {-1, -1} if no solution exists.
-std::pair<long long, long long> crt(const std::vector<long long>& a, const std::vector<long long>& m) {
-    if (a.empty() || m.empty()) {
-        return {0, 1};
-    }
-
-    long long current_a = a[0];
-    long long current_m = m[0];
-
-    for (size_t i = 1; i < a.size(); ++i) {
-        long long next_a = a[i];
-        long long next_m = m[i];
-        
+// Return {x, period}, with 0 <= x < period and period=lcm(moduli).
+// Empty system -> {0,1}; incompatible merge -> {-1,-1}; overflow -> {-1,0}.
+// Stops at the first failed merge. O(k log(max modulus)) time, O(log(max modulus)) stack.
+pair<long long, long long> crt(const vector<long long>& a, const vector<long long>& m) {
+    assert(a.size() == m.size());
+    using Wide = __int128_t;
+    long long residue = 0, period = 1;
+    for (size_t i = 0; i < a.size(); ++i) {
+        assert(m[i] > 0);
         long long x, y;
-        long long g = extendedGcd(current_m, next_m, x, y);
+        long long g = extendedGcd(period % m[i], m[i], x, y);
+        Wide diff = (Wide)a[i] - residue;
+        if (diff % g) return {-1, -1};
+        Wide next_period = (Wide)period * (m[i] / g);
+        if (next_period > LLONG_MAX) return {-1, 0};
 
-        long long diff = next_a - current_a;
-        
-        if (diff % g != 0) {
-            return {-1, -1};
-        }
-
-        // WARNING: This is the line that can overflow if the LCM is too large.
-        long long new_m = (current_m / g) * next_m;
-        
-        long long mod_for_k = next_m / g;
-        long long k_part1 = (diff % next_m + next_m) % next_m / g;
-        long long inv_x = (x % mod_for_k + mod_for_k) % mod_for_k;
-
-        long long k = modular_multiply(k_part1, inv_x, mod_for_k);
-
-        long long term_to_add = modular_multiply(k, current_m, new_m);
-        current_a = (current_a + term_to_add) % new_m;
-        
-        current_m = new_m;
-        current_a = (current_a + current_m) % current_m;
+        long long k = modular_multiply(diff / g % (m[i] / g), x, m[i] / g);
+        residue = residue + (Wide)k * period; // strictly less than next_period
+        period = next_period;
     }
-
-    return {current_a, current_m};
+    return {residue, period};
 }

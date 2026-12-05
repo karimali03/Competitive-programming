@@ -1,4 +1,4 @@
- // dfs edge walk (any subset is connected tree  
+// Tree walk in O(n) time and space. Each contiguous slice visits a connected subtree.
 int n; cin>>n;
 vector<vector<int>>adj(n);
 vector<int>cur;
@@ -15,4 +15,4 @@ function<void(int,int)> dfs = [&](int x,int p) -> void{
             cur.push_back(x);
         }
 };
-dfs(0,-1);
+if (n > 0) dfs(0,-1);

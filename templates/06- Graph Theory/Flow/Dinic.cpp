@@ -1,15 +1,12 @@
-/*
-    1. General Graph (arbitrary capacities):
-       - Time: O(V^2 * E)
-    2. Unit Capacity Graphs (capacities = 1):
-       - Time: O(sqrt(V) * E)
-    3. Bounded Small Capacities (e.g., 1 ≤ c ≤ 1000):
-       - Time: Better than general case, often around O(min(V^2, E sqrt(V)))
-    - Dinic is best for sparse graphs or unit capacity cases
-    - For large capacities or dense graphs, use Push-Relabel or Capacity Scaling
-*/
+// General O(V^2 (E+1)) time and O(V+E) space.
+// Unit networks (e.g. bipartite matching): O((V+E) sqrt(V)).
+// With unit capacities and E > 0: O((V+E) min(sqrt(E), V^(2/3))).
+// These bounds include clearing vertex arrays even when vertices are isolated.
+// Nonnegative capacities; total flow must fit ll.
 
+#ifndef ll
 using ll = long long;
+#endif
 
 struct Dinic {
     struct Edge {
@@ -25,9 +22,10 @@ struct Dinic {
 
     // returns index of edge inside g[u]
     int add_edge(int u, int v, ll cap) {
+        assert(cap >= 0);
         int id = g[u].size();
 
-        g[u].push_back({v, (int)g[v].size(), cap, cap});
+        g[u].push_back({v, (int)g[v].size() + (u == v), cap, cap});
         g[v].push_back({u, id, 0, 0});
 
         return id;
@@ -83,15 +81,19 @@ struct Dinic {
         return 0;
     }
 
-    ll max_flow(int s, int t) {
-        const ll INF = 4e18;
+    // Returns additional flow on the current residual graph, up to limit.
+    ll max_flow(int s, int t, ll limit = LLONG_MAX) {
+        assert(s != t && limit >= 0);
         ll flow = 0;
 
-        while (bfs(s, t)) {
+        while (flow < limit && bfs(s, t)) {
             fill(ptr.begin(), ptr.end(), 0);
 
-            while (ll f = dfs(s, t, INF))
+            while (flow < limit) {
+                ll f = dfs(s, t, limit-flow);
+                if (!f) break;
                 flow += f;
+            }
         }
 
         return flow;
@@ -125,6 +127,18 @@ struct Dinic {
         return vis;
     }
 
+    // Vertices that can reach t in residual graph; forced sink side in every min cut.
+    vector<bool> min_cut_sink_side(int t) {
+        vector<bool> vis(n); queue<int> q; q.push(t); vis[t]=true;
+        while(!q.empty()) {
+            int v=q.front(); q.pop();
+            for(auto &e:g[v]) if(!vis[e.to] && g[e.to][e.rev].cap>0) {
+                vis[e.to]=true; q.push(e.to);
+            }
+        }
+        return vis;
+    }
+
     // original edges crossing the min cut
     vector<pair<int,int>> min_cut_edges(int s) {
         auto vis = min_cut_side(s);
@@ -146,6 +160,7 @@ struct Dinic {
     // Decompose final flow into {path, amount}
     // Works on a copy, doesn't modify the flow graph.
     vector<pair<vector<int>, ll>> get_flow_paths(int s, int t) {
+            assert(s != t);
             vector<vector<ll>> used(n);
 
             for (int u = 0; u < n; u++) {

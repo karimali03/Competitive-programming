@@ -1,5 +1,5 @@
 // Convert a nonnegative integer to a string in base 2..36.
-// Use for debugging masks or printing custom-base representations.
+// Use for debugging masks or printing custom-base representations. O(digits) time and space.
 string toBase(ll num, int base = 2) {
     assert(num >= 0);
     assert(2 <= base && base <= 36);
@@ -17,9 +17,10 @@ string toBase(ll num, int base = 2) {
 }
 
 // Convert a fraction in [0, 1) to binary, stopping after maxBits digits.
-// Use for interview-style binary fraction problems. Some fractions never end.
+// Returns "Error" for an invalid input. Appends "..." when the output is truncated.
+// O(emitted digits) time and space.
 string fractionToBinary(long double num, int maxBits = 64) {
-    if (num < 0 || num >= 1 || maxBits < 0) return "Error";
+    if (!(0 <= num && num < 1) || maxBits < 0) return "Error";
 
     string result = ".";
     for (int i = 0; i < maxBits && num != 0; ++i) {

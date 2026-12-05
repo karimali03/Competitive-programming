@@ -1,6 +1,10 @@
+#ifndef int
 #include <bits/stdc++.h>
+#endif
 using namespace std;
+#ifndef ll
 using ll = long long;
+#endif
 
 // Directed global minimum cut (Hao-Orlin, push-relabel with changing sinks).
 // n >= 2; vertices 0..n-1; nonnegative capacities; parallel edges allowed.
@@ -89,7 +93,7 @@ struct HaoOrlin {
                 if (rev) swap(u, v);
                 if (!awake[u] && awake[v]) value += c;
             }
-            if (value < best) {
+            if (bestSide.empty() || value < best) {
                 best = value;
                 bestSide.clear();
                 for (int v = 0; v < n; ++v) if (!awake[v]) bestSide.push_back(v);
@@ -123,7 +127,7 @@ struct HaoOrlin {
     }
 };
 
-int main(){
+signed main(){
   ios::sync_with_stdio(false);cin.tie(nullptr);
   int n,m;cin>>n>>m;
   HaoOrlin hc(n);
@@ -131,4 +135,5 @@ int main(){
   auto [val, side] = hc.minCut();
   cout << val << '\n';
   cout << side.size(); for(int v:side) cout << ' ' << v; cout << '\n';
+  return 0;
 }

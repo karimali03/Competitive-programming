@@ -1,3 +1,5 @@
+// FIFO push-relabel O(V^3 + VE) time and O(V+E) space. Call once on a fresh graph.
+// Nonnegative capacities and total excess must fit ll.
 /*
 Push-Relabel — Max Flow
 
@@ -30,7 +32,9 @@ Use:
     alternative to Dinic
     often strong on dense/heavy max-flow graphs
 */
+#ifndef ll
 using ll = long long;
+#endif
 
 struct PushRelabel {
     struct Edge {
@@ -50,9 +54,10 @@ struct PushRelabel {
           ptr(n), active(n) {}
 
     int add_edge(int u, int v, ll cap) {
+        assert(cap >= 0);
         int id = g[u].size();
 
-        g[u].push_back({v, (int)g[v].size(), cap, cap});
+        g[u].push_back({v, (int)g[v].size()+(u==v), cap, cap});
         g[v].push_back({u, id, 0, 0});
 
         return id;
@@ -110,6 +115,7 @@ struct PushRelabel {
     }
 
     ll max_flow(int s, int t) {
+        assert(s != t);
         fill(excess.begin(), excess.end(), 0);
         fill(height.begin(), height.end(), 0);
         fill(ptr.begin(), ptr.end(), 0);
@@ -122,7 +128,7 @@ struct PushRelabel {
 
         // saturate edges from source
         for (auto &e : g[s]) {
-            if (!e.cap) continue;
+            if (!e.cap || e.to==s) continue;
 
             ll f = e.cap;
 
@@ -160,6 +166,7 @@ struct PushRelabel {
     // Doesn't modify the actual graph.
     vector<pair<vector<int>, ll>>
     get_flow_paths(int s, int t) {
+        assert(s != t);
         vector<vector<ll>> used(n);
 
         for (int u = 0; u < n; u++) {

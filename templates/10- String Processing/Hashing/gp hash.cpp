@@ -1,5 +1,9 @@
-using namespace __gnu_pbds;
+// GNU C++17 policy-based hash table. Temporarily restore the header's int type.
+#pragma push_macro("int")
+#undef int
 #include <ext/pb_ds/assoc_container.hpp>
+#pragma pop_macro("int")
+using namespace __gnu_pbds;
 
 // custom hash (instead of default)
 struct CustomHash {
@@ -21,10 +25,9 @@ struct CustomHash {
 
 // This is the custom hash struct for pairs
 struct PairHash {
-    template <class T1, class T2>
-    size_t operator () (const pair<T1, T2>& p) const {
-        auto hash1 = hash<T1>{}(p.first);
-        auto hash2 = hash<T2>{}(p.second);
+    size_t operator()(const pair<int, int>& p) const {
+        size_t hash1 = hash<int>{}(p.first);
+        size_t hash2 = hash<int>{}(p.second);
 
         // A good way to combine two hashes
         return hash1 ^ (hash2 + 0x9e3779b9 + (hash1 << 6) + (hash1 >> 2));
@@ -32,7 +35,7 @@ struct PairHash {
 };
 
 
-int main() {
+void gp_hash_example() {
     // How to use it:
     // gp_hash_table<Key, Value, YourHashStruct>
     

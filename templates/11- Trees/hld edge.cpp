@@ -1,3 +1,5 @@
+// Build/space O(n); path decomposition O(log n); segment-tree path operation O(log^2 n).
+// Edge value at deeper endpoint; exclude LCA. Edge IDs in [0,n). Inclusive intervals.
 struct HLD {
     
     vi big,sz,depth,head,in,par;
@@ -7,7 +9,8 @@ struct HLD {
         sz[x] = 1;
         big[x] = -1;
         depth[x] = d;
-        for(auto &[it,_,__] : g[x]){
+        for(const auto &entry : g[x]){
+            int it = entry[0];
             if(it == par[x]) continue;
             par[it] = x;
             init(it,d+1);
@@ -32,13 +35,14 @@ struct HLD {
             mp[id] = in[it];
         }
     }
-    HLD(int n,vector<vector<array<int,3>>> &g):g(g){
+    HLD(int n,vector<vector<array<int,3>>> &g,int root = 0):g(g){
         big = sz = depth = in = par = head = vi(n);
         val = mp = vi(n);
-        init(0,0);
-        head[0] = 0;
+        par[root] = root;
+        init(root,0);
+        head[root] = root;
         int timer = -1;
-        flatten(0,timer);
+        flatten(root,timer);
     };
     
     
@@ -60,4 +64,18 @@ struct HLD {
     }
     
     
+    // uSide: consume right-to-left; vSide: reverse segments, consume left-to-right.
+    pair<vector<pair<int,int>>,vector<pair<int,int>>> query_directed(int u,int v) {
+        vector<pair<int,int>> a,b;
+        while(head[u]!=head[v]) {
+            if(depth[head[u]]>depth[head[v]]) {
+                a.push_back({in[head[u]],in[u]}); u=par[head[u]];
+            } else {
+                b.push_back({in[head[v]],in[v]}); v=par[head[v]];
+            }
+        }
+        if(depth[u]>depth[v]) a.push_back({in[v]+1,in[u]});
+        else if(depth[v]>depth[u]) b.push_back({in[u]+1,in[v]});
+        return {a,b};
+    }
 };

@@ -1,4 +1,9 @@
-int SQ,sum;
+// Offline 0-based inclusive queries for sum_x x * frequency(x)^2.
+// Values are in [0,1000000], query ids index the result. Sorts queries in place.
+// O(q log q + (n+q)*sqrt(n)) time, O(q+1000001) auxiliary space.
+// Use the contest int macro when answers can exceed 32 bits.
+int SQ;
+long long sum;
 int frq[1'000'001]{};
 struct Query
 {
@@ -11,15 +16,15 @@ struct Query
 };
  
 void add(int val) {
-    sum -= val * (frq[val]*frq[val]);
+    sum -= 1LL * val * frq[val] * frq[val];
     frq[val]++;
-    sum += val * (frq[val]*frq[val]);
+    sum += 1LL * val * frq[val] * frq[val];
 }
 
 void del(int val) {
-    sum -= val * (frq[val]*frq[val]);
+    sum -= 1LL * val * frq[val] * frq[val];
     frq[val]--;   
-    sum += val * (frq[val]*frq[val]);
+    sum += 1LL * val * frq[val] * frq[val];
 }
 
 vector<int> MO(vector<Query> &q, vector<int> &v){
@@ -36,31 +41,6 @@ vector<int> MO(vector<Query> &q, vector<int> &v){
         while(rq < r) del(v[r--]);
         res[idx] = sum;
     }
+    while (l <= r) del(v[l++]); // Leave frequencies empty for the next call.
     return res;
 }
-
-
-/*
-Use Case:
-Efficiently answers multiple range queries of the form [L, R], where:
-The queries are offline (non-persistent)
-
-Core Idea:
-Process queries in a specific order to minimize the movement of the two pointers (left and right).
-Maintain a data structure that can update the answer incrementally when:
-L is incremented or decremented
-R is incremented or decremented
-
-Optimization Strategy:
-
-Sort the queries by block number of L (L / block_size), and then by R within each block.
-
-Block size is usually √n.
-
-Time Complexity:
-
-O((n + q) * √n) — where n is the size of the array and q is the number of queries.
-
-Important Note:
-This works only when the modification cost is small and incremental.
-*/

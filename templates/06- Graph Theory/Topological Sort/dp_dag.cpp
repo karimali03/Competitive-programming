@@ -1,27 +1,23 @@
-// g[x] contains list of neighbors (edges from x -> it)
-vector<int> dp(n, -1e9);
-
-// ----------- From source to all points -----------
-dp[src] = 0;
-for (int x : topo) {
-    dp[x] = max(dp[x], 0); // ensure initialization
-    for (int it : g[x]) {
-        dp[it] = max(dp[it], dp[x] + 1);
+// Longest unweighted DAG path between an endpoint and every vertex.
+// g uses 0-based outgoing edges and topo is a complete topological ordering.
+// Set toward_endpoint=true for paths ending at endpoint. Returns -1 if unreachable.
+// O(V+E) time and O(V) extra space. Call with a fresh endpoint on each run.
+vector<int> longest_dag_paths(const vector<vector<int>> &g, const vector<int> &topo,
+                              int endpoint, bool toward_endpoint = false) {
+    vector<int> dp(g.size(), -1);
+    dp[endpoint] = 0;
+    if (toward_endpoint) {
+        for (auto it = topo.rbegin(); it != topo.rend(); ++it) {
+            int u = *it;
+            for (int v : g[u]) {
+                if (dp[v] != -1) dp[u] = max(dp[u], dp[v] + 1);
+            }
+        }
+    } else {
+        for (int u : topo) {
+            if (dp[u] == -1) continue;
+            for (int v : g[u]) dp[v] = max(dp[v], dp[u] + 1);
+        }
     }
+    return dp;
 }
-
-// dp[x] = max path length from src to x
-// ----------- From all points to target -----------
-dp[target] = 0;
-// reverse topo sort, or process in reverse
-reverse(topo.begin(), topo.end());
-
-for (int x : topo) {
-    for (int it : g[x]) {
-        if (dp[it] == -1e9) continue;
-        dp[x] = max(dp[x], dp[it] + 1);
-    }
-}
-
-// dp[x] = max path length from x to target
-

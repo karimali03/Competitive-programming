@@ -29,15 +29,15 @@
  * spread in either the u or v dimension.
  */
 
-// O(N) solution to find the maximum Manhattan distance between any two points
+// O(N) time, O(1) space. Empty set returns 0; distance must fit in long long.
 long long maxManhattanDistance(const vector<pair<long long, long long>>& points) {
-    long long min_u = 2e18, max_u = -2e18;
-    long long min_v = 2e18, max_v = -2e18;
+    if (points.empty()) return 0;
+    using Wide = __int128_t;
+    Wide min_u = (Wide)points[0].first + points[0].second, max_u = min_u;
+    Wide min_v = (Wide)points[0].first - points[0].second, max_v = min_v;
 
-    for (const auto& p : points) {
-        long long u = p.first + p.second;
-        long long v = p.first - p.second;
-
+    for (const auto& [x, y] : points) {
+        Wide u = (Wide)x + y, v = (Wide)x - y;
         min_u = min(min_u, u);
         max_u = max(max_u, u);
         min_v = min(min_v, v);

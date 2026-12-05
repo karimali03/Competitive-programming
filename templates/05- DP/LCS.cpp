@@ -1,4 +1,5 @@
-// Function to fill the DP table
+// O(m*n) preprocessing and space. dp[i][j] is the LCS length for
+// prefixes of lengths i and j, including empty prefixes. Query in O(1).
 vector<vector<int>> LCS(const string& s1, const string& s2) {
     int m = s1.length();
     int n = s2.length();
@@ -20,7 +21,7 @@ vector<vector<int>> LCS(const string& s1, const string& s2) {
     return dp;
 }
 
-// Function to reconstruct the LCS from the DP table
+// Reconstruct one LCS in O(m+n) time. Pass the table for these same strings.
 string reconstructLCS(const string& s1, const string& s2, const vector<vector<int>>& dp) {
     int i = s1.length();
     int j = s2.length();

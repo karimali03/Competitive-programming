@@ -1,83 +1,29 @@
-Strategy-Stealing Argument
+/*
+Strategy stealing
 
-A strategy-stealing argument is a proof technique used in two-player games to show that the second player cannot have a winning strategy.
+In a finite perfect-information game, assume the second player has a forced
+win. Look for an opening that lets the first player use the same strategy
+with the roles exchanged. Prove that the extra move preserves legal replies
+and the result. This rules out a second-player forced win. If every play has
+a winner, determinacy makes the first player the winner. With draws, a first
+player who avoids losing may still draw.
 
-General Idea
+Chomp example
+Use rows and columns increasing away from the poisoned corner. A bite removes
+its cell and every cell at least as far along both coordinates. Treat having
+only the poison left as a loss for the player to move.
 
-Suppose we want to prove that the first player cannot lose.
+On a rectangle with more than one cell, try biting the opposite corner C.
+If this wins, the proof is finished. Otherwise the second player has a winning
+reply B. B removes C too, so simply opening with B leaves exactly the same
+board. The player to move after that board is now the second player and loses.
+The 1 x 1 rectangle has no safe opening. The argument proves existence of a
+winning move. Finding it may require a separate algorithm.
 
-1. Assume the second player has a winning strategy.
-
-2. The first player makes some arbitrary first move.
-
-3. After that, the first player pretends to be the second player and follows the supposed winning strategy of Player 2.
-
-4. If the first player's extra initial move cannot make their position worse, then they can still follow that winning strategy.
-
-5. Therefore, the first player would also be able to win.
-
-This is a contradiction:
-- We assumed Player 2 had a guaranteed winning strategy.
-- But Player 1 can steal that strategy and win instead.
-
-Therefore, Player 2 cannot have a forced win.
-
-Key Requirement
-
-The crucial part is:
-
-"The extra first move must not hurt the first player."
-
-If having an extra move/object/resource could make your position worse, strategy stealing may not work.
-
-Typical Structure
-
-Assume:
-
-P2 has a winning strategy S.
-
-Player 1 makes an arbitrary move M, then follows S.
-
-If the position after M is at least as good as the position expected by S, then P1 can use S successfully.
-
-Contradiction.
-
-Hence:
-
-P2 cannot have a winning strategy.
-
-Important Detail
-
-Strategy stealing usually proves:
-
-"The second player cannot force a win."
-
-It does not automatically prove:
-
-"The first player must win."
-
-because a draw might be possible.
-
-If the game has no draws, then:
-
-Second cannot win => First must win.
-
-Recognition Pattern
-
-Think about strategy stealing when:
-
-- The game is symmetric between the two players.
-- Player 1 has one extra initial move.
-- Extra moves/resources cannot hurt.
-- You suspect the second player cannot have a winning strategy.
-
-The main question to ask is:
-
-"If Player 1 makes one arbitrary move, can they then pretend to be Player 2 and copy Player 2's supposed winning strategy?"
-
-If yes, a strategy-stealing proof may work.
-
-Memory phrase:
-
-"Assume P2 wins -> P1 makes a harmless extra move -> P1 steals P2's strategy -> contradiction."
-
+Recognition
+Symmetric rules and a harmless extra move can suggest this proof. Check the
+game's full state, including any occupied cells, turn-dependent resources, and
+what happens if the supposed reply is already used. An arbitrary move can lose:
+in normal Nim with piles {1,2}, removing both stones from the larger pile
+hands the opponent a win. Leaving {1,1} is the winning opening.
+*/

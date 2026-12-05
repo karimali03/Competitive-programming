@@ -1,3 +1,5 @@
+// Requires the padded multiply(a,b) from FFT.cpp; inputs are nonempty unsigned decimal strings.
+// O(N log N) time and O(N) space; the empty exponent power returns "1".
 string mul_two_big_int(const string &s1, const string &s2) {
     int n = s1.size(), m = s2.size();
 
@@ -30,11 +32,12 @@ string mul_two_big_int(const string &s1, const string &s2) {
 }
 
 string power_of_big_int(string s, int p) {
+    assert(p >= 0);
     string ans = "1";
     while (p) {
         if(p&1) ans = mul_two_big_int(ans, s);
-        s = mul_two_big_int(s, s);
         p >>= 1;
+        if (p) s = mul_two_big_int(s, s);
     }
     return ans;
 }

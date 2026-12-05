@@ -1,5 +1,6 @@
 // Return XOR of all integers in [0, n].
 // Use for range XOR queries over consecutive integers. Pattern repeats by n % 4.
+// Both prefix and range XOR take O(1) time and space.
 ll xorFromZero(ll n) {
     assert(n >= 0);
     switch (n & 3LL) {
@@ -19,7 +20,7 @@ ll xorIntegerRange(ll left, ll right) {
 
 
 // Return the only value that appears once when every other value appears twice.
-// Use the classic pair-cancellation trick.
+// Uses pair cancellation in O(n) time and O(1) space. Signed values are allowed.
 ll singleNumberTwice(const vector<ll>& a) {
     ll ans = 0;
     for (ll x : a) ans ^= x;

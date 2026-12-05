@@ -1,4 +1,7 @@
+#pragma push_macro("int")
+#undef int
 #include <ext/rope>
+#pragma pop_macro("int")
 using namespace __gnu_cxx;
 
 /*
@@ -27,9 +30,11 @@ void rope_template() {
 
     // access
     char c = s[4];
+    (void)c;
 
     // size
     int n = s.size();
+    (void)n;
 
     // substring
     rope<char> part = s.substr(2, 5);

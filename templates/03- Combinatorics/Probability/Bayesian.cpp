@@ -45,7 +45,7 @@ struct Beta {
     void failure() { B++; }
 
     double next_prob() {
-        return A / (A + B);
+        return (long double)A / ((long double)A + B);
     }
 };
 
@@ -61,8 +61,7 @@ After s successes, f failures:
 */
 
 double next_prob(int success, int failure) {
-    return double(success + 1) /
-           (success + failure + 2);
+    return (success + 1.0L) / (success + (long double)failure + 2);
 }
 
 
@@ -80,7 +79,7 @@ then:
 */
 
 double next_prob_day(int day, int success) {
-    return double(success + 1) / (day + 2);
+    return (success + 1.0L) / (day + 2.0L);
 }
 
 
@@ -96,7 +95,7 @@ double next_prob(
     double A, double B,
     int s, int f
 ) {
-    return (A + s) / (A + B + s + f);
+    return ((long double)A + s) / ((long double)A + B + s + f);
 }
 
 
@@ -137,7 +136,10 @@ failure:
 day always increases.
 */
 
-void generic_dp(int N) {
+// Uniform shared prior. Return the distribution of the number of successes.
+// O(N^2) time, O(N) space. Entry s is P(exactly s successes in N trials).
+vector<double> generic_dp(int N) {
+    assert(N >= 0);
     vector<double> dp(N + 1), ndp(N + 1);
 
     dp[0] = 1;
@@ -146,7 +148,7 @@ void generic_dp(int N) {
         fill(ndp.begin(), ndp.end(), 0);
 
         for (int s = 0; s <= day; s++) {
-            double p = double(s + 1) / (day + 2);
+            double p = next_prob_day(day, s);
 
             ndp[s + 1] += dp[s] * p;
             ndp[s]     += dp[s] * (1 - p);
@@ -154,6 +156,7 @@ void generic_dp(int N) {
 
         dp.swap(ndp);
     }
+    return dp;
 }
 
 
@@ -192,7 +195,7 @@ Uniform hidden probability:
 */
 
 double giant_prob(int day, int g) {
-    return double(g + 1) / (day + 2);
+    return next_prob_day(day, g);
 }
 
 

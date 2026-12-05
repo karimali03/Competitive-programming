@@ -8,7 +8,7 @@
  * - Standard Mo's gives TLE because the pointer movement cost O(F) is too slow 
  *   (e.g., looping over 2000 palindromes, or updating a Fenwick tree on every pointer step).
  * - You need to reduce the O(N * sqrt(Q) * F) pointer cost to O(1).
- * - The pair counting logic can be algebraically split: 
+ * - The pair predicate is symmetric and can be algebraically split:
  *   Pairs(new_element, window) = Pairs(new_element, right_prefix) - Pairs(new_element, left_prefix).
  *
  * [HOW TO USE]
@@ -32,6 +32,11 @@
  * 4. sweep_query(idx)
  *    - Query A[idx] against the active state. 
  *    - THIS MUST BE FAST (O(1)). It runs O(N * sqrt(Q)) times. Do not put heavy loops here.
+ *
+ * 1-based inclusive. The example counts equal-value pairs for values in [0, 10^6].
+ * n <= 100000 and q <= 100000. Sorting costs O(q log q), space is O(n+q+state).
+ * At B ≈ n/sqrt(q), movement costs O(n*sqrt(q) + q); preprocessing includes
+ * n sweep additions and n prefix-interaction computations.
  *
  * [NOTE ON SELF-PAIRS (i = j)] 
  * - The engine STRICTLY calculates pairs where L <= i < j <= R. (Perfect cancellation).
@@ -89,32 +94,30 @@ int freq[1000005];
 
 // 1. Precompute how each element interacts with the prefix 1..i-1
 inline void build_prefixes() {
-    // Reset global state if handling multiple test cases
-    // fill(freq, freq + 1000005, 0); 
+    pref_base[0] = pref_self[0] = 0;
     
     for (int i = 1; i <= N; ++i) {
         // Example: Equal Pairs
-        // long long pairs = freq[A[i]];
-        // pref_base[i] = pref_base[i - 1] + pairs;
-        // pref_self[i] = pref_self[i - 1] + pairs + 1;
-        // freq[A[i]]++;
+        long long pairs = freq[A[i]];
+        pref_base[i] = pref_base[i - 1] + pairs;
+        pref_self[i] = pref_self[i - 1] + pairs + 1;
+        freq[A[i]]++;
     }
 }
 
 // 2. Clear state before the sweep line execution
 inline void clear_sweep_state() {
-    // Example: fill(freq, freq + 1000005, 0);
+    for (int i = 1; i <= N; ++i) freq[A[i]] = 0;
 }
 
 // 3. Add an element to the active sweep line state
 inline void sweep_add(int idx) {
-    // Example: freq[A[idx]]++;
+    freq[A[idx]]++;
 }
 
 // 4. Query an element against the active sweep line state
 inline long long sweep_query(int idx) {
-    // Example: return freq[A[idx]];
-    return 0;
+    return freq[A[idx]];
 }
 
 // =====================================================================
@@ -130,11 +133,13 @@ void solve() {
         queries[i].id = i;
     }
 
+    if (Q == 0) return;
+
     // 1. Build Prefixes via function
     build_prefixes();
 
     // 2. Parity Sort
-    int B = max(1, (int)(N / sqrt(Q)));
+    int B = max((int)1, (int)(N / sqrt(Q)));
     sort(queries + 1, queries + Q + 1, [&](const Query& x, const Query& y) {
         int bx = x.l / B;
         int by = y.l / B;
@@ -207,5 +212,6 @@ void solve() {
     for (int i = 1; i <= Q; ++i) {
         cout << final_ans[i] << "\n";
     }
+    clear_sweep_state();
 }
 

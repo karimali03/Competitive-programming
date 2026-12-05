@@ -1,3 +1,6 @@
+// Point assignment / inclusive 0-based min or max with rightmost-index ties.
+// query2 finds the first <= x (min) or >= x (max); returns {value,index},
+// or {-1,-1}. Build/space O(n); updates and both queries O(log n).
 struct IterativeSegmentTree {
     struct node {
         int val, idx;
@@ -13,17 +16,20 @@ struct IterativeSegmentTree {
         n = 1;
         while (n < size) n <<= 1;
         
-        neutral = mx ? node{INT32_MIN, -1} : node{INT32_MAX, -1};
+        neutral = {mx ? numeric_limits<int>::lowest() : numeric_limits<int>::max(), -1};
         tree.assign(2 * n, neutral);
     }
 
     node merge(const node &a, const node &b) {
+        if (a.idx == -1) return b;
+        if (b.idx == -1) return a;
         if (mx) return a.val > b.val ? a : b;
         return a.val < b.val ? a : b;
     }
 
     // Build array in O(N)
     void build(const vector<int>& a) {
+        fill(tree.begin() + n, tree.end(), neutral);
         // Place leaves
         for (int i = 0; i < (int)a.size(); i++) {
             tree[n + i] = {a[i], i};
@@ -77,7 +83,7 @@ struct IterativeSegmentTree {
         auto walk_down = [&](int v) {
             while (v < n) { // While not a leaf
                 // If left child satisfies condition, go left
-                if (satisfies_condition(tree[v << 1].val, x)) {
+                if (tree[v << 1].idx != -1 && satisfies_condition(tree[v << 1].val, x)) {
                     v = v << 1;
                 } else { // Otherwise, it MUST be in the right child
                     v = v << 1 | 1;
@@ -88,7 +94,7 @@ struct IterativeSegmentTree {
 
         // 2. Check left nodes (they are already strictly left-to-right)
         for (int v : left_nodes) {
-            if (satisfies_condition(tree[v].val, x)) {
+            if (tree[v].idx != -1 && satisfies_condition(tree[v].val, x)) {
                 return walk_down(v);
             }
         }
@@ -96,7 +102,7 @@ struct IterativeSegmentTree {
         // 3. Check right nodes (they were gathered right-to-left, so read backwards)
         for (int i = (int)right_nodes.size() - 1; i >= 0; --i) {
             int v = right_nodes[i];
-            if (satisfies_condition(tree[v].val, x)) {
+            if (tree[v].idx != -1 && satisfies_condition(tree[v].val, x)) {
                 return walk_down(v);
             }
         }

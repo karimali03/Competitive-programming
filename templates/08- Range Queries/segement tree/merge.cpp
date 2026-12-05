@@ -1,3 +1,5 @@
+// Static count of values > k or <= k in an inclusive 0-based range.
+// Build/space O(n log n), query O(log^2 n). Build and query share a padded tree.
 struct SegmentTree {
     struct node {
         vector<int> v;
@@ -26,9 +28,9 @@ struct SegmentTree {
     }
 
     void build(const vector<int> &a, int v = 0, int tl = 0, int tr = -1) {
-        if (tr == -1) tr = (int)a.size() - 1;
+        if (tr == -1) tr = n - 1;
         if (tl == tr) {
-            if (tl < (int)a.size()) tree[v] = {{a[tl]}};
+            tree[v] = tl < (int)a.size() ? node{{a[tl]}} : neutral;
         } else {
             int tm = (tl + tr) / 2;
             build(a, v * 2 + 1, tl, tm);
@@ -48,5 +50,10 @@ struct SegmentTree {
         int tm = (tl + tr) / 2;
         return query(l, min(r, tm), k, v * 2 + 1, tl, tm) +
                query(max(l, tm + 1), r, k, v * 2 + 2, tm + 1, tr);
+    }
+
+    // Count elements <= k in [l, r].
+    int count_le(int l, int r, int k) {
+        return l > r ? 0 : (r - l + 1) - query(l, r, k);
     }
 };

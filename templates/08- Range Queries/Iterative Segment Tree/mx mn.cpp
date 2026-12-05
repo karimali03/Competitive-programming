@@ -1,3 +1,7 @@
+// Point assignment with range extrema and a dyadic split statistic.
+// For aligned power-of-two ranges, need is the largest half-length of a recursive
+// split whose left max exceeds its right min. need is non-associative; use only
+// mx/mn/len on other ranges. 0-based inclusive; build/space O(n), ops O(log n).
 const int INF = 1e9+5;
 struct SegmentTree {
     struct node {
@@ -14,11 +18,13 @@ struct SegmentTree {
         n = 1;
         while (n < size) n <<= 1;
         
-        neutral = {INF,INF,0,1};
+        neutral = {numeric_limits<int>::lowest(), numeric_limits<int>::max(), 0, 0};
         tree.assign(2 * n, neutral);
     }
 
     node merge(const node &a, const node &b) {
+        if (!a.len) return b;
+        if (!b.len) return a;
         int len = a.len+b.len;
         if(a.mx <= b.mn){
             return {max(a.mx,b.mx),min(a.mn,b.mn),max(a.need,b.need),len};
@@ -28,6 +34,7 @@ struct SegmentTree {
 
     // Build array in O(N)
     void build(const vector<int>& a) {
+        fill(tree.begin() + n, tree.end(), neutral);
         // Place leaves
         for (int i = 0; i < (int)a.size(); i++) {
             tree[n + i] = {a[i],a[i],0,1};

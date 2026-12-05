@@ -10,7 +10,7 @@ struct SegTreeGraph{
     vector<vector<Edge>>g;
     SegTreeGraph(int n):n(n){
         nodes = n;
-        // add 2*m if range to range
+        assert(n > 0);
         int max_nodes = 3*n+5;
         in.resize(4 * n + 5);
         out.resize(4 * n + 5);
@@ -70,6 +70,7 @@ struct SegTreeGraph{
 
     void RangeToRange(int l1,int r1,int l2,int r2,ll w){
         int aux = ++nodes;
+        if (aux == (int)g.size()) g.emplace_back();
         RangeToNode(aux,l1,r1,w);
         NodeToRange(aux,l2,r2,0);
     }
@@ -83,7 +84,8 @@ struct SegTreeGraph{
             for(auto ch : g[v]){
                 int to = ch.to;
                 ll w = ch.w;
-                if(dist[to] > w + dist[v]){
+                assert(w >= 0);
+                if(w < INF - d && dist[to] > w + d){
                     dist[to] = w + dist[v];
                     q.push({dist[to],to});
                 }

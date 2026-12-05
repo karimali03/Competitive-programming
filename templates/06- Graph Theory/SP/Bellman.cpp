@@ -1,9 +1,14 @@
+#ifndef int
 #include <bits/stdc++.h>
+#endif
 using namespace std;
 
+#ifndef ll
 using ll = long long;
+#endif
 
-const ll INF = 4e18;
+// Intermediate relaxed distances must fit ll; finite answers in (-INF, INF).
+const ll INF = 4'000'000'000'000'000'000LL;
 
 struct Edge {
     int u, v;
@@ -165,6 +170,8 @@ vector<int> any_neg_cycle(
     int n,
     const vector<Edge>& edges
 ) {
+    if (n == 0) return {};
+
     // Every node acts as initially reachable.
     vector<ll> d(n, 0);
     vector<int> par(n, -1);
@@ -316,7 +323,7 @@ Must use PREVIOUS iteration distances.
 Don't relax directly into d[].
 
 Complexity:
-O(K * E)
+O(K * (V + E))
 */
 
 vector<ll> bellman_k_edges(

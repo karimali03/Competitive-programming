@@ -1,3 +1,6 @@
+// Inclusive 0-based range assignment and nonempty maximum subarray data.
+// Build/space O(n); update/query O(log n). Preserve merge order and track a
+// separate pending flag for assignment of zero.
 struct SegmentTree {
     struct node {
         long long sum, pref, suff, ans;
@@ -14,7 +17,7 @@ struct SegmentTree {
     SegmentTree(int size) {
         n = 1;
         while (n < size) n <<= 1;
-        h = __builtin_ctz(n);
+        h = __builtin_ctzll(n);
         
         neutral = {0, 0, 0, 0, 0, true};
         tree.assign(2 * n, neutral);
@@ -81,6 +84,8 @@ struct SegmentTree {
 
     // Build the initial tree in O(N)
     void build(const vector<long long>& a) {
+        fill(has_lazy.begin(), has_lazy.end(), false);
+        fill(tree.begin() + n, tree.end(), neutral);
         for (int i = 0; i < (int)a.size(); i++) {
             tree[n + i] = {a[i], a[i], a[i], a[i], 1, false};
         }
@@ -91,6 +96,7 @@ struct SegmentTree {
 
     // Range Set: Set all elements in [l, r] inclusive to `val`
     void update_range(int l, int r, long long val) {
+        if (l > r) return;
         l += n; r += n + 1; // Half-open interval [l, r+1)
         int l0 = l, r0 = r;
 
@@ -108,6 +114,7 @@ struct SegmentTree {
 
     // Query: Get max subarray data in [l, r] inclusive
     node query(int l, int r) {
+        if (l > r) return neutral;
         l += n; r += n + 1;
         
         // Push tags to ensure fresh data at our query bounds

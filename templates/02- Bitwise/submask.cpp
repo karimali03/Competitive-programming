@@ -1,5 +1,7 @@
 // Return a mask with the lowest k bits set.
 // Local copy so this file can be pasted alone.
+#ifndef ACPC_BITWISE_MASK_HELPERS
+#define ACPC_BITWISE_MASK_HELPERS
 ll lowBitsMask(int k) {
     if (k <= 0) return 0;
     if (k >= 63) return LLONG_MAX;
@@ -12,14 +14,14 @@ bool isSubmask(ll sub, ll mask) {
     assert(sub >= 0 && mask >= 0);
     return (sub & mask) == sub;
 }
+#endif
 
-// Count submasks s of mask satisfying 0 <= s <= limit.
-// Use when enumerating all submasks is too slow. Returns LLONG_MAX if the exact
-// answer does not fit in ll.
-ll countSubmasksAtMost(ll mask, ll limit) {
+// Count submasks s of mask satisfying 0 <= s <= limit in O(63) time and O(1) space.
+// The empty submask is included. The exact count fits in unsigned long long.
+unsigned long long countSubmasksAtMostExact(ll mask, ll limit) {
     assert(mask >= 0 && limit >= 0);
 
-    ll ans = 0;
+    unsigned long long ans = 0;
     for (int bit = 62; bit >= 0; --bit) {
         bool limitBit = (limit >> bit) & 1LL;
         bool maskBit = (mask >> bit) & 1LL;
@@ -27,15 +29,17 @@ ll countSubmasksAtMost(ll mask, ll limit) {
         if (!limitBit) continue;
 
         int freeBits = __builtin_popcountll((unsigned long long)(mask & lowBitsMask(bit)));
-        if (freeBits >= 63) return LLONG_MAX;
-        ll add = 1LL << freeBits;
-        if (LLONG_MAX - ans < add) return LLONG_MAX;
-        ans += add;
+        ans += 1ULL << freeBits;
 
         if (!maskBit) return ans;
     }
 
-    return ans == LLONG_MAX ? LLONG_MAX : ans + 1;
+    return ans + 1;
+}
+
+// Compatibility helper that caps the result at LLONG_MAX.
+ll countSubmasksAtMost(ll mask, ll limit) {
+    return min<unsigned long long>(countSubmasksAtMostExact(mask, limit), LLONG_MAX);
 }
 
 // Return the binary-reflected Gray code of index.
@@ -52,6 +56,18 @@ ll inverseGrayCode(ll gray) {
     ll value = 0;
     for (; gray; gray >>= 1) value ^= gray;
     return value;
+}
+
+// Smallest unsigned 64-bit value greater than x with the same popcount.
+// Writes the result to next and returns true, or returns false if absent.
+// O(1) time and space.
+bool nextSamePopcount(unsigned long long x, unsigned long long& next) {
+    if (x == 0) return false;
+    unsigned long long lowest = x & -x;
+    unsigned long long carry = x + lowest;
+    if (carry == 0) return false;
+    next = carry | (((carry ^ x) >> 2) / lowest);
+    return true;
 }
 
 /*

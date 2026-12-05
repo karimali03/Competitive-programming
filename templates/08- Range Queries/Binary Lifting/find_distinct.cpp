@@ -1,24 +1,21 @@
-// Function to calculate the contribution of each distinct value in the range [i, n-1]
-// works for or , and , gcd, lcm etc. depending on how the sparse table is built
-void calc(int n, sparse& spt) {
-    int max_k = 20; 
-
+// Group right endpoints with equal range aggregate. For each fixed left endpoint,
+// predicate query(i, right) == current must stay false once it becomes false.
+// Pass a zero-based inclusive range query returning int, such as OR, AND or GCD.
+// visit(left, first_right, last_right, value) receives each inclusive group.
+void calc(int n, const function<int(int, int)>& query,
+          const function<void(int, int, int, int)>& visit) {
+    int max_k = n ? 63 - __builtin_clzll(n) : 0;
     for (int i = 0; i < n; i++) {
-        int l = i; // Starting index of the range we are currently evaluating
-        
-        while (l < n) {
-            int cur = spt.query(i, l); 
-            int r = l; 
-            
-            // find the maximum 'r' such that spt.query(i, r) == cur
+        for (int l = i; l < n; ) {
+            int cur = query(i, l);
+            int r = l;
             for (int k = max_k; k >= 0; k--) {
-                if (r + (1 << k) < n && spt.query(i, r + (1 << k)) == cur) {
-                    r += (1 << k);
+                if ((1LL << k) < n - r && query(i, r + (1LL << k)) == cur) {
+                    r += (1LL << k);
                 }
             }
-
-            // Move 'l' past 'r' to find the next distinct value
-            l = r + 1; 
+            visit(i, l, r, cur);
+            l = r + 1;
         }
     }
 }

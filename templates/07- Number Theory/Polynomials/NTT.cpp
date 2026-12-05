@@ -1,7 +1,5 @@
 const ll mod = (119 << 23) + 1, root = 62; // = 998244353
-// For p < 2^30 there is also e.g. 5 << 25, 7 << 26, 479 << 21
-// and 483 << 21 (same root). The last two are > 10^9.
-// mode is valid if 2 ^ (count I can divied by) > n
+// Coefficients are normalized to [0,mod). Maximum transform length is 2^23.
 
 ll modpow(ll b, ll e) {
     ll ans = 1;
@@ -31,19 +29,22 @@ int generator () {
     }
     return -1;
 }
-int modpow(int b, int e, int m) {
-    int ans = 1;
-    for (; e; b = (ll)b * b % m, e /= 2)
-        if (e & 1) ans = (ll)ans * b % m;
+ll modpow(ll b, ll e, ll m) {
+    ll ans = 1;
+    for (; e; b = (__int128_t)b * b % m, e /= 2)
+        if (e & 1) ans = (__int128_t)ans * b % m;
     return ans;
 }
 
 void ntt(vector<int> &a) {
-    int n = (int)a.size(), L = 31 - __builtin_clz(n);
+    int n = (int)a.size();
+    if (n <= 1) return;
+    assert((n & (n - 1)) == 0 && n <= (1 << 23));
+    int L = 31 - __builtin_clz(n);
     vector<int> rt(2, 1); // erase the static if you want to use two moduli;
     for (int k = 2, s = 2; k < n; k *= 2, s++) { // erase the static if you want to use two moduli;
         rt.resize(n);
-        int z[] = {1, modpow(root, mod >> s, mod)};
+        ll z[] = {1, modpow(root, mod >> s, mod)};
         for (int i = k; i < 2*k; ++i) rt[i] = (ll)rt[i / 2] * z[i & 1] % mod;
     }
     vector<int> rev(n);
@@ -59,9 +60,13 @@ void ntt(vector<int> &a) {
         }
     }
 }
+// O(N log N) time and O(N) space. Returns exactly |a|+|b|-1 coefficients.
 vector<int> conv(const vector<int> &a, const vector<int> &b) {
     if (a.empty() || b.empty()) return {};
-    int s = (int)a.size() + (int)b.size() - 1, B = 32 - __builtin_clz(s), n = 1 << B;
+    int s = (int)a.size() + (int)b.size() - 1;
+    assert(s <= (1 << 23));
+    int n = 1;
+    while (n < s) n <<= 1;
     int inv = modpow(n, mod - 2, mod);
     vector<int> L(a), R(b), out(n);
     L.resize(n), R.resize(n);
@@ -71,10 +76,17 @@ vector<int> conv(const vector<int> &a, const vector<int> &b) {
     return {out.begin(), out.begin() + s};
 }
 
+// Canonical CRT for distinct positive prime moduli with product <= LLONG_MAX.
 ll CRT(ll a, ll m1, ll b, ll m2) {
-    __int128 m = m1*m2;
-    ll ans = a*m2%m*modpow(m2, m1-2, m1)%m + m1*b%m*modpow(m1, m2-2, m2)%m;
-    return ans % m;
+    using Wide = __int128_t;
+    Wide m = (Wide)m1 * m2;
+    auto normalize = [](ll x, ll modulus) {
+        x %= modulus;
+        return x < 0 ? x + modulus : x;
+    };
+    Wide x = (Wide)normalize(a, m1) * modpow(m2 % m1, m1 - 2, m1) % m1;
+    Wide y = (Wide)normalize(b, m2) * modpow(m1 % m2, m2 - 2, m2) % m2;
+    return (x * m2 + y * m1) % m;
 }
 
 

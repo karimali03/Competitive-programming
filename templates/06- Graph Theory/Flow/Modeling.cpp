@@ -948,3 +948,83 @@ If you forget everything else, remember:
 
 Then derive the rest by choosing good meanings for 0 and 1.
 ===============================================================================
+
+
+/*
+===============================================================================
+18) GENERAL BINARY PAIR COST (SUBMODULARITY)
+===============================================================================
+S-side = 1, T-side = 0.
+Pair table E(0,0)=A, E(0,1)=B, E(1,0)=C, E(1,1)=D.
+Representable by a directed cut edge iff A+D <= B+C.
+Write E(x,y) = A + (D-B)*x + (B-A)*y + (B+C-A-D)*[x=1,y=0].
+Add constant A; unary costs (may be negative, shift them);
+edge x->y capacity B+C-A-D.
+Verify all four states before coding. Flipping one variable may make a
+non-submodular interaction submodular; all flips must be consistent globally.
+
+19) ALL MINIMUM CUTS
+After maximum flow:
+- Reachable from S: forced state 1 in ALL optimal cuts.
+- Can reach T in residual graph: forced state 0.
+- Remaining vertices: individually flexible, but not independently selectable.
+- Every min cut is a forward-closed set of residual vertices containing S, excluding T.
+- Contract SCCs of positive residual edges; choices become closure in a DAG.
+- Unique cut iff every vertex is forced.
+Dinic: min_cut_side(s) and min_cut_sink_side(t), O(V+E).
+
+20) WEIGHTED BIPARTITE INDEPENDENT SET
+Nonnegative vertex weights, conflicts only across L/R.
+S->L capacity weight, R->T capacity weight, L->R conflict INF.
+Minimum vertex cover = unreachable L + reachable R.
+Maximum independent set = complement; weight = total weight - maxflow.
+Choose INF > sum finite capacities, while keeping sums representable.
+
+21) BOTTLENECK MATCHING / BINARY SEARCH + FLOW
+Fix maximum allowed cost X. Include only edges with cost <= X.
+Check if matching/flow >= K. Feasibility must be monotone; binary search sorted costs.
+When thresholds increase, optionally add edges and augment existing residual flow.
+
+22) OPTIONAL PROFIT AND CONVEX MARGINAL COSTS
+MCMF normally maximizes flow first, then minimizes cost. This is NOT max profit
+when flow is optional. Use min_cost_profitable_flow (stop at nonnegative marginal cost).
+Alternatively add bypass paths representing leaving demand unused.
+For convex integer costs f(0), f(1), ..., f(k), add parallel unit-capacity edges
+with costs f(i)-f(i-1); they must be nondecreasing. Add f(0) as constant.
+Concave costs / fixed activation costs are not generally solved by this trick.
+
+23) LOWER BOUNDS / SUPPLIES
+Feasible circulation: all balance edges must saturate.
+Exactly K nonnegative s->t: conceptual fixed edge t->s with lower=upper=K.
+Minimum feasible nonnegative flow: get feasible base, remove auxiliary edges,
+augment t->s up to base; answer base - canceled.
+Maximum: augment s->t instead.
+With supplies, required net outflow positive, demand negative; sum must be zero.
+Use a fresh LowerBoundFlow object for each solve.
+
+24) FLOW CERTIFICATES
+Check returned flow respects every edge bound and conservation at internal nodes.
+Max-flow value equals capacity of residual source cut (when maximized).
+With lower bounds: sum upper(S->T) - sum lower(T->S).
+Path decomposition returns paths and amounts, not edge IDs; parallel edges
+may need explicit edge-ID reconstruction. Cycles may remain.
+For exact net-flow decomposition stop once path amounts sum to net flow.
+
+25) MATCHING RECOGNITION
+- Bipartite, unweighted: Hopcroft-Karp or unit-network Dinic.
+- All left assigned, weighted complete/dense: Hungarian.
+- Partial K assignment or capacities: MCMF.
+- DAG vertex-disjoint path cover: split each vertex into L/R; n - matching.
+- A vertex is mandatory in every maximum matching iff it cannot become unmatched.
+- Adding a missing edge raises maximum matching by 1 iff both endpoints are
+  swappable on their respective sides.
+
+26) INF AND VERTEX SPLITTING
+INF is not magic: choose a value greater than an upper bound on all finite costs.
+Detect infeasible hard constraints if min cut >= INF; avoid overflow of sums.
+Vertex-disjoint paths: split only internal vertices (or give terminals INF).
+Original edges capacity 1 if each distinct edge/path may be used only once;
+direct s->t edges require care if using unlimited arc capacities.
+The vertex separator equivalence requires nonadjacent terminals.
+===============================================================================
+*/

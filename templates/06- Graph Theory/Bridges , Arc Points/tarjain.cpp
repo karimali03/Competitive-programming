@@ -3,16 +3,17 @@ vector<pair<int,int>> adj[N];
 int low[N],tin[N];
 bool is_bridge[N],is_arc[N];
 int timer = 0;
+int id[N]; // representative vertex of the component after all bridges are removed
 void init(int n,int m){
     for(int i = 0 ; i < n ; i++){
-        is_arc[i] = false;
+        is_arc[i] = false; id[i] = -1;
         adj[i].clear();
         low[i] = 1e9; tin[i] = -1;
     }
     for(int i = 0 ; i < m ; i++) is_bridge[i] = false;
     timer = 0;
 }
-// replace parent with edge idx is there are multi edges between two nodes
+// Call tarjain(v, -1) for each undiscovered root. p is the incoming edge ID.
 void tarjain(int v,int p){ 
     low[v] = tin[v] = timer++;
     int kids = 0;
@@ -32,12 +33,11 @@ void tarjain(int v,int p){
 }
 
 
-int id[N];
+// After finding all bridges, call bridge_tree(v, -1, v) for every unassigned root.
 void bridge_tree(int v,int p , int x){
     id[v] = x;
-    for(auto [u,e,z] : adj[v]){
-        if(u == p) continue;
-        if(is_bridge[e]) bridge_tree(u,v,u);
-        else if(id[u] == -1) bridge_tree(u,v,x);
+    for(auto [u,e] : adj[v]){
+        if(e == p || id[u] != -1) continue;
+        bridge_tree(u, e, is_bridge[e] ? u : x);
     }
 }

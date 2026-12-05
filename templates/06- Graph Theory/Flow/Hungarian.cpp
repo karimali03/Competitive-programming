@@ -1,3 +1,5 @@
+// O(n^2*m) time, O(n*m) memory including input copy.
+// Forbidden entries: pass finite penalty larger than cost spread, then check chosen pairs.
 /*
 Hungarian — Assignment Problem
 O(n^2 * m), usually O(n^3)
@@ -37,7 +39,10 @@ To MAXIMIZE total cost:
 */
 pair<ll, vector<int>> hungarian(vector<vector<ll>> a) {
     int n = a.size();
+    if(!n) return {0,{}};
     int m = a[0].size();
+    if(n>m) return {LLONG_MAX,{}};
+    for(auto &row:a) assert((int)row.size()==m);
 
     const ll INF = 4e18;
 
@@ -99,4 +104,11 @@ pair<ll, vector<int>> hungarian(vector<vector<ll>> a) {
             match[p[j] - 1] = j - 1;
 
     return {-v[0], match};
+}
+
+// Check feasibility explicitly when forbidden entries use a sufficiently large finite penalty.
+bool assignment_feasible(const vector<vector<ll>>& a,const vector<int>& match,ll forbidden) {
+    if(a.size()!=match.size()) return false;
+    for(int i=0;i<(int)a.size();i++) if(match[i]<0 || match[i]>=(int)a[i].size() || a[i][match[i]]>=forbidden) return false;
+    return true;
 }

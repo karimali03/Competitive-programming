@@ -1,5 +1,5 @@
 using cd = complex<double>;
-const double PI = acos(-1), eps = 5e-4; // If you get a wrong answer you can change the eps lower of higher till you pass
+const double fft_pi = acos(-1.0), eps = 5e-4;
 
 void fft(vector<cd> & a, bool invert) {
     int n = a.size();
@@ -15,7 +15,7 @@ void fft(vector<cd> & a, bool invert) {
     }
 
     for (int len = 2; len <= n; len <<= 1) {
-        double ang = 2 * PI / len * (invert ? -1 : 1);
+        double ang = 2 * fft_pi / len * (invert ? -1 : 1);
         cd wlen(cos(ang), sin(ang));
         for (int i = 0; i < n; i += len) {
             cd w(1);
@@ -51,21 +51,28 @@ vector<cd> multiply(vector<cd> const& a, vector<cd> const& b) {
     return fa;
 }
 
-void solve(int tc) {
-
-    string s, patt; cin >> s >> patt;
+// O(N log N) time and O(N) space. Text is lowercase; pattern may also contain *.
+// Returns all full 0-based alignments. A wildcard consumes exactly one character.
+vector<int> wildcard_matches(const string& s, const string& patt) {
     int n = (int)s.length(), m = (int)patt.length();
+    if (m == 0) {
+        vector<int> all_positions(n + 1);
+        iota(all_positions.begin(), all_positions.end(), 0);
+        return all_positions;
+    }
+    if (m > n) return {};
+
 
     vector<cd> poly1(n), poly2(m);
 
     for (int i = 0; i < n; ++i) {
-        double angle = 2*PI*(s[i]-'a')/26;
+        double angle = 2*fft_pi*(s[i]-'a')/26;
         poly1[i] = cd(cos(angle), sin(angle));
     }
     for (int i = 0; i < m; ++i) {
         if(patt[m-i-1] == '*') poly2[i] = cd(0,0); // Wild Card
         else {
-            double angle = 2*PI*(patt[m-i-1]-'a')/26;
+            double angle = 2*fft_pi*(patt[m-i-1]-'a')/26;
             poly2[i] = cd(cos(angle), -sin(angle));
         }
     }
@@ -73,16 +80,20 @@ void solve(int tc) {
     vector<cd> ans = multiply(poly1, poly2);
     int wild_cnt = (int)count(patt.begin(), patt.end(), '*');
 
-    int tot = 0;
     vector<int> pos;
-    for (int i = 0; i < n; ++i) {
+    for (int i = 0; i <= n - m; ++i) {
         if(fabs(ans[m-1+i].real() - (m - wild_cnt)) < eps && fabs(ans[m-1+i].imag()) < eps) {
-            ++tot;
             pos.push_back(i);
         }
     }
 
-    cout << tot << "\n";
+    return pos;
+}
+
+void solve(int) {
+    string s, patt; cin >> s >> patt;
+    auto pos = wildcard_matches(s, patt);
+    cout << pos.size() << "\n";
     for(auto & p : pos) cout << p << " ";
     cout << "\n";
 

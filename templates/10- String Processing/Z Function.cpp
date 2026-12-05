@@ -10,9 +10,9 @@
  * @use_cases
  * 1. Pattern Matching: Find occurrences of pattern P in text T.
  * - Construct string: S = P + "$" + T (where $ is a unique separator).
- * - Compute Z-function. If z[i] == length(P), a match starts at that position.
+ * - Compute Z-function. If z[i] == length(P), the text match starts at i - |P| - 1.
  * 2. String Periodicity: Check if a string is periodic.
- * - If i + z[i] == n and n % i == 0, then the prefix of length i is the period.
+ * - For i > 0, i + z[i] == n gives a period. Also require n % i == 0 for a complete repetition.
  * 3. String Compression: Find the shortest string that generates S by concatenation.
  * 4. Border Computation: Related to KMP's failure function.
  */

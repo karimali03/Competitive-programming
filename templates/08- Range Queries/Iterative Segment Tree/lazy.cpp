@@ -1,10 +1,13 @@
+// Zero-initialized range add / range min, inclusive and 0-based.
+// Build/space O(n); update and query O(log n). Call build() to reset to zeros.
+// The example combines this tree with a decreasing stack for partition DP.
 struct SegTree {
     int n, h;
     vector<long long> t; // Tree array
     vector<long long> d; // Lazy array
     
     // NEUTRAL VALUES    
-    const long long VAL_NEUTRAL = 1e16; // Neutral for tree values (e.g., -2e18 for Max)
+    const long long VAL_NEUTRAL = numeric_limits<long long>::max(); // Neutral for tree values (e.g., -2e18 for Max)
     const long long LAZY_DEFAULT = 0;    // Neutral for lazy tags (e.g., 0 for Add)
  
     // merge two nodes values
@@ -23,12 +26,13 @@ struct SegTree {
     }
   
     SegTree(int n) : n(n) {
-        h = 32 - __builtin_clz(n);
+        h = n ? 64 - __builtin_clzll(n) : 0;
         t.assign(2 * n, VAL_NEUTRAL); 
         d.assign(n, LAZY_DEFAULT);     
     }
  
     void build() {
+        fill(d.begin(), d.end(), LAZY_DEFAULT);
         // 1. Assign values to leaf nodes (indices n to 2n-1)
         for (int i = 0; i < n; ++i) {
             t[n + i] = 0;
@@ -68,7 +72,7 @@ struct SegTree {
         for (int s = h; s > 0; --s) {
             int i = p >> s; 
             // Only push if there is an active lazy tag
-            if (d[i] != LAZY_DEFAULT) { 
+            if (i && d[i] != LAZY_DEFAULT) {
                 apply(i << 1, d[i]);
                 apply(i << 1 | 1, d[i]);
                 d[i] = LAZY_DEFAULT; // Reset parent's tag
@@ -78,6 +82,7 @@ struct SegTree {
     
     // [l,r] zero based (inclusive)
     void update(int l, int r, long long tag) {
+        if (l > r) return;
         r++; // Adjust for inclusive range
         l += n; r += n;
         int l0 = l, r0 = r;
@@ -96,6 +101,7 @@ struct SegTree {
     
     // [l,r] zero based (inclusive)
     long long query(int l, int r) {
+        if (l > r) return VAL_NEUTRAL;
         r++; // Adjust for inclusive range
         l += n; r += n;
  
@@ -118,7 +124,7 @@ struct SegTree {
  
 void solve(int test_case) {
     int n,l; cin>>n>>l;
-    vector<ll> v(n); cin>>v;
+    vector<ll> v(n); for (auto& x : v) cin >> x;
     vector<ll> dp(n+1);
     SegTree sg(n);
     sg.build();
@@ -134,7 +140,7 @@ void solve(int test_case) {
         }
         stk.push(i);
         sg.update(i,i,v[i] + dp[i]);
-        dp[i+1] = sg.query(max(0,i-l+1),i);
+        dp[i+1] = sg.query(max((int)0,i-l+1),i);
     }
     cout<<dp[n]<<ln;
 }

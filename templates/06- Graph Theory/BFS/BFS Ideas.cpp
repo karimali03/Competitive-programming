@@ -17,7 +17,8 @@
 // Note: Find all vertices and edges on any shortest path (SP) between vertices a and b
 // - Use BFS for shortest paths in unweighted graph
 // - BFS from a: compute distances da[v] to all vertices v
-// - BFS from b: compute distances db[v] to all vertices v
+// - BFS from b on reversed edges (same graph if undirected): compute db[v].
+// - First check a can reach b, and ignore vertices with distance -1.
 // - Vertex v on SP if: da[v] + db[v] == da[b] (shortest path length)
 // - Edge [u,v] on SP if: da[u] + db[v] + 1 == da[b]
 
@@ -31,7 +32,6 @@ int shortestCycle(int n, vector<vector<int>>& adj) { // O( n(n+m) )
     for (int src = 0; src < n; ++src) {
         // BFS setup
         vector<int> dist(n, -1); // Distance from src to each vertex
-        vector<int> parent(n, -1); // Parent for tracking path (optional)
         queue<int> q;
         
         dist[src] = 0;
@@ -47,15 +47,12 @@ int shortestCycle(int n, vector<vector<int>>& adj) { // O( n(n+m) )
                 // If neighbor not visited, add to queue
                 if (dist[v] == -1) {
                     dist[v] = dist[u] + 1;
-                    parent[v] = u;
                     q.push(v);
                 }
-                // If neighbor is the source vertex and not the parent,
+                // If neighbor is the source vertex,
                 // we found a cycle
                 else if (v == src) {
                     minCycle = min(minCycle, dist[u] + 1);
-                    // No need to continue this BFS
-                    break;
                 }
             }
         }

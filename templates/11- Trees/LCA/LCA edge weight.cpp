@@ -1,3 +1,5 @@
+// Build/space O(n log n); query O(log n). Merge must be associative AND commutative.
+// For noncommutative paths store forward/reverse aggregates, or use directed HLD.
 struct LCA {
     // ---------------- CUSTOMIZE HERE ----------------
     // Example: Path Sum
@@ -13,7 +15,7 @@ struct LCA {
 
     LCA(int _n) : n(_n) {
         LOG = 0;
-        while ((1 << LOG) <= n) LOG++;
+        while ((1LL << LOG) <= n) LOG++;
         LOG++; 
         
         adj.resize(n + 1);
@@ -54,6 +56,8 @@ struct LCA {
     }
 
     int get_kth_ancestor(int u, int k) {
+        assert(k >= 0);
+        k = min(k, lvl[u]);
         for (int j = LOG - 1; j >= 0; --j)
             if ((k >> j) & 1) u = up[u][j];
         return u;

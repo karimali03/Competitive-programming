@@ -73,6 +73,19 @@ vector<ll> sosB(const vector<ll>& f, int n) { // g[mask] = sum of f[sub] over al
     return g;
 }
 
+// Count submasks <= limit by direct enumeration, including zero.
+// O(2^popcount(mask)) time and O(1) space. Keep both arguments nonnegative
+// and use sparse masks (roughly 20 set bits or fewer).
+unsigned long long countSubmasksAtMostB(ll mask, ll limit) {
+    assert(mask >= 0 && limit >= 0);
+    unsigned long long count = 0;
+    for (ll sub = mask;; sub = (sub - 1) & mask) {
+        count += sub <= limit;
+        if (sub == 0) break;
+    }
+    return count;
+}
+
 // ---- ranges of integers ----
 ll popRangeB(ll l, ll r, int k) { // number of x in [l,r] with popcount(x) == k, O(r - l), r <= 1e7
     ll c = 0;

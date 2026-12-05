@@ -1,3 +1,7 @@
+// Requires Dinic.cpp from this folder (with limited max_flow).
+// Feasibility: one max flow; min/max nonnegative s-t flow: two max-flow runs.
+// One-shot object; create a fresh instance for each alternative query.
+// Each balance update, total positive balance and final flow must fit ll.
 /*
 ======================= LOWER BOUND FLOW =======================
 
@@ -40,8 +44,10 @@ For lower bounds, cut value is:
 */
 
 struct LowerBoundFlow {
+#ifndef ll
     using ll = long long;
-    static constexpr ll INF = (ll)4e18;
+#endif
+    static constexpr ll INF = LLONG_MAX;
 
     struct Edge {
         int u, v;
@@ -152,6 +158,7 @@ public:
         assert(!prepared);
         prepared = true;
 
+        if(accumulate(bal.begin(),bal.end(),0LL)!=0) return false;
         ll need = add_balance_edges();
 
         return mf.max_flow(SS, TT) == need;
@@ -162,7 +169,7 @@ public:
     // =========================================================
 
     pair<bool,ll> max_flow(int s, int t) {
-        assert(!prepared);
+        assert(!prepared && s!=t);
         prepared = true;
 
         // close S->T flow into a circulation
@@ -189,12 +196,34 @@ public:
         return {true, base_flow + extra};
     }
 
+    // Minimum feasible NONNEGATIVE s->t flow. No min-cut query after this.
+    pair<bool,ll> min_flow(int s,int t) {
+        assert(!prepared && s!=t); prepared=true;
+        int id=mf.add_edge(t,s,INF);
+        ll need=add_balance_edges();
+        if(mf.max_flow(SS,TT)!=need) return {false,0};
+        ll base=mf.edge_flow(t,id);
+        remove_auxiliary_edges(); disable_edge(t,id);
+        return {true,base-mf.max_flow(t,s,base)};
+    }
+
+    // Exactly K units: a fixed lower/upper K edge t->s is represented by balances.
+    bool exact_flow(int s,int t,ll k) {
+        assert(!prepared && s!=t && k>=0);
+        bal[t]-=k; bal[s]+=k;
+        return feasible_circulation();
+    }
+
+    // Required net outflow (supply > 0, demand < 0). Use with feasible_circulation only; total supply must be zero.
+    void add_supply(int v,ll supply) { assert(!prepared); bal[v]+=supply; }
+
     // =========================================================
     // 3) FLOW PATH DECOMPOSITION
     // =========================================================
 
     vector<pair<vector<int>,ll>>
     get_flow_paths(int s, int t) {
+        assert(s!=t);
         vector<vector<pair<int,ll>>> g2(n);
 
         // only ORIGINAL edges
@@ -214,7 +243,14 @@ public:
 
         vector<pair<vector<int>,ll>> paths;
 
-        while (true) {
+        __int128 net_flow=0;
+        for(int i=0;i<(int)edges.size();i++) {
+            if(edges[i].u==s) net_flow+=used[i];
+            if(edges[i].v==s) net_flow-=used[i];
+        }
+        assert(0<=net_flow && net_flow<=LLONG_MAX);
+        ll remaining=net_flow;
+        while (remaining>0) {
             vector<int> par(n, -1);
             vector<int> pe(n, -1);
 
@@ -242,7 +278,7 @@ public:
             if (par[t] == -1)
                 break;
 
-            ll f = INF;
+            ll f = remaining;
 
             for (int v = t; v != s; v = par[v])
                 f = min(f, used[pe[v]]);
@@ -262,6 +298,7 @@ public:
                 used[pe[v]] -= f;
 
             paths.push_back({path, f});
+            remaining-=f;
         }
 
         return paths;
@@ -274,7 +311,7 @@ public:
     vector<bool> min_cut_side(int s) {
         assert(st_ready);
 
-        return mf.min_cut_side(s);
+        auto side=mf.min_cut_side(s); side.resize(n); return side;
     }
 
     // =========================================================
@@ -287,8 +324,9 @@ public:
         auto side = mf.min_cut_side(s);
 
         MinCut cut;
+        side.resize(n);
         cut.side = side;
-        cut.value = 0;
+        __int128 value = 0;
 
         for (int i = 0; i < (int)edges.size(); i++) {
             auto &e = edges[i];
@@ -297,17 +335,18 @@ public:
             // contributes UPPER bound
             if (side[e.u] && !side[e.v]) {
                 cut.forward.push_back(i);
-                cut.value += e.high;
+                value += e.high;
             }
 
             // T-side -> S-side:
             // subtract LOWER bound
             else if (!side[e.u] && side[e.v]) {
                 cut.backward.push_back(i);
-                cut.value -= e.low;
+                value -= e.low;
             }
         }
 
+        cut.value = value;
         return cut;
     }
 };

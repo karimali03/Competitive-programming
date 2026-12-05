@@ -27,10 +27,13 @@ void fft(vector<C> &a) {
 }
 
 typedef vector<ll> vl;
-template <int M> vl convMod(const vl &a, const vl &b) {
+// O(N log N) time and O(N) space. Requires 1 <= M <= 2e9 and inputs in [0,M).
+// Floating rounding limits depend on coefficients and length; prefer NTTCRT for exactness.
+vl convMod(const vl &a, const vl &b, int M) {
 	if (a.empty() || b.empty()) return {};
 	vl res(a.size() + b.size() - 1);
-	int B = 32 - __builtin_clz(res.size()), n = 1 << B, cut = int(sqrt(M));
+	int n = 1, cut = (int)sqrt(M);
+	while ((size_t)n < res.size()) n <<= 1;
 	vector<C> L(n), R(n), outs(n), outl(n);
 	rep(i, 0, a.size()) L[i] = C((int)a[i] / cut, (int)a[i] % cut);
 	rep(i, 0, b.size()) R[i] = C((int)b[i] / cut, (int)b[i] % cut);
@@ -48,41 +51,10 @@ template <int M> vl convMod(const vl &a, const vl &b) {
 	}
 	return res;
 }
-// vi res = convMod<MODE>(a, b);
-
-
-// another way gives WR
-vi conv(vi &A, vi &B) {
-    ll n = A.size(), m = B.size();
-    const int C = sqrt(MODE);
-    vii X(2, vi(n)), Y(2, vi(m));
-
-    for (int i = 0; i < n; i++)
-    {
-        X[0][i] = A[i] % C;
-        X[1][i] = A[i] / C;
-    }
-    for (int i = 0; i < m; i++) {
-        Y[0][i] = B[i] % C;
-        Y[1][i] = B[i] / C;        
-    }
-    
-    vi res(n+m-1);
-    for (int a = 0; a < 2; a++)
-    {
-        for (int b = 0; b < 2; b++)
-        {
-            ll mul = 1;
-            if (a) mul *= C;
-            if (b) mul *= C;
-            auto Z = multiply(X[a], Y[b]);
-            for (int i = 0; i < res.size(); i++)
-            {
-                res[i] += ((Z[i] % MODE)*mul)%MODE;
-                res[i] %= MODE;           
-            }
-        }
-    }
-    
-    return res;    
+// Runtime-modulus wrapper. Pass MODE explicitly if using a different modulus.
+vi conv(vi &A, vi &B, int modulus = 1000000007) {
+    auto result = convMod(vl(A.begin(), A.end()), vl(B.begin(), B.end()), modulus);
+    return vi(result.begin(), result.end());
 }
+
+#undef rep

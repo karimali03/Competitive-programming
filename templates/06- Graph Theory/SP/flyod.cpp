@@ -1,5 +1,7 @@
 /*
-Time Complexity: O(n^3)
+Time Complexity: O(n^3), space O(n^2)
+  - get_path: O(n + path length); neg_cycle_between: O(n)
+  - mark_neg_inf: O(n^3); do not run() again after marking.
   - You need **all-pairs shortest paths**
   - Graph is dense (many edges: m ≈ n^2)
   - Graph size is small (n ≤ 500)
@@ -10,9 +12,11 @@ Time Complexity: O(n^3)
 Negative cycle detection:  for (int i = 0; i < n; ++i)  if (dist[i][i] < 0) → Negative cycle exists
 
 */
+#ifndef ll
 using ll = long long;
+#endif
 
-const ll INF = (ll)4e18;
+const ll INF = 4'000'000'000'000'000'000LL;
 
 struct Floyd {
     int n;
@@ -32,6 +36,7 @@ struct Floyd {
 
     // Directed edge u -> v
     void add_directed(int u, int v, ll w) {
+        assert(-INF < w && w < INF);
         // Important when multiple edges exist
         if (w < dist[u][v]) {
             dist[u][v] = w;
@@ -58,7 +63,8 @@ struct Floyd {
                     if (dist[k][j] == INF)
                         continue;
 
-                    ll nd = dist[i][k] + dist[k][j];
+                    // Stored distances stay within [-INF, INF), so the sum fits ll.
+                    ll nd = max(-INF, dist[i][k] + dist[k][j]);
 
                     if (nd < dist[i][j]) {
                         dist[i][j] = nd;

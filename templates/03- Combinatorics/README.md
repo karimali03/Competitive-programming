@@ -1,0 +1,29 @@
+# Combinatorics
+
+| Use case | Template | Build, query, and contracts |
+|---|---|---|
+| Exact binomial or a small Pascal table | [nCr.cpp](<nCr.cpp>) | Single exact C(n,k) in O(min(k,n-k)) time and O(1) space, using a widened product. The answer must fit long long. Pascal builds rows 0 through n and columns 0 through k in O(nk) time and space for O(1) lookup. Every stored entry must fit the chosen integer type. |
+| Many binomials, arrangements, Catalan, and box allocations modulo a prime | [nCr with mod.cpp](<nCr with mod.cpp>) | Call INIT once, O(N + log MOD) time and O(N) space. The prime modulus must be at least N. Choose, permute, Catalan and unbounded stars and bars take O(1). Upper factorial indices must be below N. Bounded boxes use O(boxes) inclusion–exclusion time and O(1) extra space. |
+| Huge n and a small prime modulus | [Lucas.cpp](Lucas.cpp) | O(p) build and space, O(1 + log_p(n+1)) per choose. p must be prime and small enough to store p entries. A base-p digit of k exceeding the corresponding digit of n forces zero. |
+| No fixed positions | [Derangement.cpp](Derangement.cpp) | Call init_derangement in O(N) time and space. der[n] is the count modulo MOD in O(1) for 0 ≤ n < N. The empty derangement counts once. |
+| Factorial divisibility | [Finding Power of Factorial Divisor.cpp](<Finding Power of Factorial Divisor.cpp>) | Trial-factor k in O(sqrt(k)) time and O(log k) space. For each prime pᵃ dividing k, Legendre's sum takes O(1 + log_p(n+1)) time and O(1) space, then divide by a and take the minimum. Base k = 1 has unbounded exponent and returns -1. |
+| Pairs, triples, or k items from distinct groups | [count groups.cpp](<count groups.cpp>) | Pair and triple counts take O(g) time and O(1) space for g groups. General size k takes O(gk) time and O(k) space. Nonnegative group sizes and stored counts must fit their documented types. Choosing zero items has one outcome. |
+| Noncrossing partial matching, flat steps, or unary–binary ordered trees | [motzkin_numbers.cpp](motzkin_numbers.cpp) | Build M[0..n] in O(n²) time or O(n) time with the linear recurrence. Both use O(n) space and give O(1) lookup. The linear recurrence needs n + 2 below the prime modulus. A tree with n edges has n + 1 nodes. |
+| Hidden success probability shared by all trials | [Bayesian.cpp](Probability/Bayesian.cpp) | Maintain positive Beta parameters and nonnegative observation counts. Each update and next-trial query takes O(1) time and space. The uniform-prior example returns the success-count distribution in O(n²) time and O(n) space. |
+| Counting identities or expected cost | [combinatorics laws.cpp](<combinatorics laws.cpp>), [EV.cpp](Probability/EV.cpp) | Formula and modeling notes. The choice of coefficient computation or DP determines complexity. A self-loop consumes the immediate cost before retrying. |
+| Proofs and modulus selection | [combinatorics.pdf](combinatorics.pdf) | Static reference covering Catalan, Pascal, prime powers and CRT. Use integer multiplication with a widened intermediate for exact answers. The PDF's floating-point binomial example can round, and its Catalan example needs widened modular products. |
+
+## Recognizing the count
+
+- **Decide whether order matters before choosing a formula.** Choosing r distinct items produces C(n,r). Ordering the same selection multiplies by r!. Starting from a permutation of a multiset requires dividing by the factorial of each multiplicity.
+- **Shift lower bounds and exclude upper-bound violations.** Remove L balls from each box first. In the unconstrained remainder, a box that violates the shifted upper bound has at least R−L+1 extra balls. Force that many balls into every chosen violating box before counting its intersection. An empty set of boxes can take only zero balls.
+- **Choose the modulus method by the denominators.** Factorial inversion requires every denominator to be invertible. For a small prime use Lucas when n reaches the prime. For a prime power track the prime valuation separately from the invertible part, then combine prime-power answers by CRT for a composite modulus.
+- **Split at the partner of the first position.** A required noncrossing pair gives independent inside and outside regions and often a Catalan recurrence. If the first position may stay unmatched, that option contributes M[n−1] and leads to Motzkin.
+- **Use a generating function when choosing from groups.** A group of size s contributes 1 + s*x. The coefficient of x^k counts selections from k distinct groups. Traverse degrees backwards so each group contributes at most once. For a two-state count, check whether either branch counts the same underlying object.
+- **Count contributions rather than full histories.** Use an indicator for each event when the total is a sum. Independence is unnecessary for the sum. In a probability recurrence with a hidden shared parameter, keep the observation counts that determine its posterior. For expected hitting time, check absorption and account for the cost of retrying.
+
+## Interfaces and verification
+
+Existing function names are kept. Exponentiation base 1 now returns -1 for an unbounded factorial valuation. The zero-box case is consistent across all box-allocation variants. The group fragment is callable without global state. `generic_dp(n)` returns the distribution that it previously computed and discarded. Ordinary calls that ignore the result still compile.
+
+The [differential harness](<../../Stress Testing/audit/03-run.sh>) compiles the actual sources with the contest preamble in both GNU C++17 integer modes and in Clang ASan/UBSan. Its independent references enumerate subsets, permutations, box allocations and walks, and check Lucas against Pascal coefficients and stripped prime valuations. It also builds the million-entry tables, tests table resets, and checks the standalone Motzkin program. [Counterexamples and exact results](<../../Stress Testing/audit/03-verification.md>)
