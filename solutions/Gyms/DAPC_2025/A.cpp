@@ -33,89 +33,147 @@ ostream &operator<<(ostream &out, const vector<T> &v) {
     return out;
 }
 
-struct dsu {
-    vector<int> size, par;
-    int cc;
 
-    dsu(int n) :size(n, 1), par(n),cc(n) {
-        for (int i = 0; i < n; i++) par[i] = i;
+struct SegTree {
+    int n, h;
+    vector<long long> t; // Tree array
+    vector<long long> d; // Lazy array
+    
+    // NEUTRAL VALUES    
+    const long long VAL_NEUTRAL = 1e16; // Neutral for tree values (e.g., -2e18 for Max)
+    const long long LAZY_DEFAULT = 0;    // Neutral for lazy tags (e.g., 0 for Add)
+ 
+    // merge two nodes values
+    long long merge_nodes(long long left, long long right) {
+        return min(left, right);
     }
-
-    int get(int x) {
-        if (x == par[x]) return x;
-        return par[x] = get(par[x]);
+ 
+    // how lazy values combined
+    long long merge_tags(long long current_tag, long long new_tag) {
+        return current_tag + new_tag;
     }
-
-    bool merge(int x, int y) {
-        x = get(x);
-        y = get(y);
-        if (x == y) return false;
-        if (size[x] > size[y]) swap(x, y);
-        par[x] = y;
-        size[y] += size[x];
-        cc--;
-        return true;
+ 
+    // add lazy value to node
+    long long apply_tag_to_val(long long val, long long tag) {
+        return val + tag;
     }
-
-}; 
-
+  
+    SegTree(int n) : n(n) {
+        h = 32 - __builtin_clz(n);
+        t.assign(2 * n, VAL_NEUTRAL); 
+        d.assign(n, LAZY_DEFAULT);     
+    }
+ 
+    void build() {
+        // 1. Assign values to leaf nodes (indices n to 2n-1)
+        for (int i = 0; i < n; ++i) {
+            t[n + i] = 0;
+        }
+        // 2. Compute the internal nodes bottom-up (indices n-1 down to 1)
+        for (int i = n - 1; i > 0; --i) {
+            t[i] = merge_nodes(t[i << 1], t[i << 1 | 1]);
+        }
+    }
+ 
+    void apply(int p, long long tag) {
+        // Update the actual node value
+        t[p] = apply_tag_to_val(t[p], tag); 
+        
+        // If it's not a leaf, accumulate the tag for its children
+        if (p < n) {
+            d[p] = merge_tags(d[p], tag); 
+        }
+    }
+ 
+    void build_path(int p) {
+        while (p > 1) {
+            p >>= 1; 
+            // 1. Merge the children's actual values
+            long long merged_children = merge_nodes(t[p << 1], t[p << 1 | 1]);
+            
+            // 2. If this parent has an un-pushed tag, apply it to the merged result
+            if (d[p] != LAZY_DEFAULT) {
+                t[p] = apply_tag_to_val(merged_children, d[p]);
+            } else {
+                t[p] = merged_children;
+            }
+        }
+    }
+ 
+    void push_path(int p) {
+        for (int s = h; s > 0; --s) {
+            int i = p >> s; 
+            // Only push if there is an active lazy tag
+            if (d[i] != LAZY_DEFAULT) { 
+                apply(i << 1, d[i]);
+                apply(i << 1 | 1, d[i]);
+                d[i] = LAZY_DEFAULT; // Reset parent's tag
+            }
+        }
+    }
+    
+    // [l,r] zero based (inclusive)
+    void update(int l, int r, long long tag) {
+        r++; // Adjust for inclusive range
+        l += n; r += n;
+        int l0 = l, r0 = r;
+ 
+        push_path(l0);
+        push_path(r0 - 1);
+ 
+        for (; l < r; l >>= 1, r >>= 1) {
+            if (l & 1) apply(l++, tag);
+            if (r & 1) apply(--r, tag);
+        }
+ 
+        build_path(l0);
+        build_path(r0 - 1);
+    }
+    
+    // [l,r] zero based (inclusive)
+    long long query(int l, int r) {
+        r++; // Adjust for inclusive range
+        l += n; r += n;
+ 
+        push_path(l);
+        push_path(r - 1);
+ 
+        long long res_left = VAL_NEUTRAL;
+        long long res_right = VAL_NEUTRAL;
+ 
+        for (; l < r; l >>= 1, r >>= 1) {
+            if (l & 1) res_left = merge_nodes(res_left, t[l++]);
+            if (r & 1) res_right = merge_nodes(t[--r], res_right);
+        }
+ 
+        return merge_nodes(res_left, res_right);
+    }
+};
+ 
+ 
+ 
 
 void solve(int test_case) {
-    int n,m; cin>>n>>m;
-    vector<array<int,3>>g(m);
-    for(int  i =0;i <  m; i++){
-        int x,y,z; cin>>x>>y>>z;
-        g[i] = {z+1 , x-1,y-1};
-    }
-    sort(rall(g));
-    int res = 0;
-    vii ad(n);
-    vi color(n);
-    dsu st(n);
-    bool vld = true;
-    vi cnt(3);
-    function<void(int,int)> dfs = [&](int x,int c){
-        cnt[c] += st.size[x];
-        color[x] = c;
-        for(auto &it : ad[x]){
-            if(color[it] == 0) dfs(it,3-c);
-            else if(color[it] == c) vld = false;
-        } 
-    };
-    for(int i = 0;i < m ;){
-        int t = g[i][0];
-        int org = i;
-        while(i < m && g[i][0] == t){
-            int x = st.get(g[i][1]); int y = st.get(g[i][2]);
-            ad[x].push_back(y);
-            ad[y].push_back(x);
-            i++;
+   int n,k; cin>>n>>k;
+   vector<int>v(n); cin>>v;
+   map<int,vi>mp;
+   for(int i = 0;i < n ; i++) mp[-v[i]].push_back(i);
+   SegTree st(n);
+   st.build();
+   vi res(n);
+   for(auto &[val,idx] : mp){
+        for(auto &it : idx){
+            int l = max(0ll , it-k+1);
+            int r = min(it , n - k);
+            res[it] = st.query(l,r) + 1;
         }
-        for(int j = org ; j < i ; j++){
-            cnt[1]  = cnt[2] = 0;
-            int x = st.get(g[j][1]); 
-            if(color[x] == 0){
-                dfs(x,1);
-                res += min(cnt[1],cnt[2]);
-            } 
+        for(auto &it : idx){
+            int l = max(0ll , it-k+1);
+            int r = min(it , n - k);
+            st.update(l,r,1);
         }
-        if(!vld){
-            cout<<"impossible\n"; return;
-        }
-        for(int j = org ; j < i ; j++){
-            int x = st.get(g[j][1]); int y = st.get(g[j][2]);
-            color[x] = 0; color[y] = 0;
-            ad[x].clear(); ad[y].clear();
-        }
-        cnt[1] = cnt[2] = 0;
-        for(int j = org ; j < i ; j++){
-            int x = st.get(g[j][1]); int y = st.get(g[j][2]);
-            st.merge(x,y);
-        }
-    }
-
-    cout<<"possible\n";
-    cout<<res<<"\n";
+   }
+   cout<<res<<ln;
 }
 
 signed main() {

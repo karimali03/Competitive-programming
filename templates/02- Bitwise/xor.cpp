@@ -17,17 +17,6 @@ ll xorIntegerRange(ll left, ll right) {
     return xorFromZero(right) ^ (left == 0 ? 0 : xorFromZero(left - 1));
 }
 
-
-// Return the only value that appears once when every other value appears twice.
-// Use the classic pair-cancellation trick.
-ll singleNumberTwice(const vector<ll>& a) {
-    ll ans = 0;
-    for (ll x : a) ans ^= x;
-    return ans;
-}
-
-
-
 /*
 Useful XOR facts:
     x ^ 0 = x
