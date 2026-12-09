@@ -1,10 +1,10 @@
 #include <bits/stdc++.h>
-
+using namespace std;
 int main() {
     int n, target;
     if (!(std::cin >> n >> target)) return 1;
 
-    std::vector<int> values(n);
+    vector<int> values(n);
     for (int& value : values) {
         if (!(std::cin >> value)) return 1;
     }

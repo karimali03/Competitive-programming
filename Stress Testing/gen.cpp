@@ -41,12 +41,12 @@ vector<pair<int, int>> rand_graph(int n, int m, bool directed = false) {
     return vector<pair<int, int>>(edges.begin(), edges.end());
 }
 
-int main(int argc, char* argv[]) {
-    if (argc > 1) rng.seed(atoll(argv[1])); // ./gen 5 -> same test every time; ./gen -> random
-    // Pair-sum example input. Change main for a different problem.
-    const int n = rand_range(1, 8);
-    const auto values = rand_vector(n, -2, 2);
 
+int main(int c, char** v) {
+    rng.seed(atoi(v[1]));
+    
+    int n = rand_range(1, 8);
+    auto values = rand_vector(n, -2, 2);
     cout << n << ' ' << rand_range(-4, 4) << '\n';
     for (int i = 0; i < n; ++i) {
         if (i > 0) cout << ' ';
