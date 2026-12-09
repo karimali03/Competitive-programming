@@ -32,7 +32,7 @@ struct KruskalTree {
 
     int n;              // Number of original nodes
     int total_nodes;    // Total nodes (leaves + virtual)
-    int root;           // Root of the DSU tree
+    int root = -1;           // Root of the DSU tree
     
     // DSU state
     vector<int> par;
@@ -50,14 +50,23 @@ struct KruskalTree {
     }
 
     int find(int i) {
-        if (par[i] == i) return i;
-        return par[i] = find(par[i]);
+        int root = i;
+        while (par[root] != root) root = par[root];
+        while (par[i] != i) {
+            int next = par[i];
+            par[i] = root;
+            i = next;
+        }
+        return root;
     }
 
     // Input: List of edges {u, v, w}
-    // Returns: The root of the tree
+    // Returns the last-created root (-1 when n == 0). Use roots() for a forest.
     int build(vector<Edge>& edges) {
         sort(all(edges));
+        iota(all(par), 0);
+        for (auto &children : adj) children.clear();
+        fill(all(val), 0);
         
         int virtual_node = n;
         for (auto& e : edges) {
@@ -83,5 +92,11 @@ struct KruskalTree {
         root = total_nodes - 1;
         return root;
     }
-};
 
+    vector<int> roots() const {
+        vector<int> result;
+        for (int v = 0; v < total_nodes; ++v)
+            if (par[v] == v) result.push_back(v);
+        return result;
+    }
+};

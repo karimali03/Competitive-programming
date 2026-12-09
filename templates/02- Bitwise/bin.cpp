@@ -17,9 +17,10 @@ string toBase(ll num, int base = 2) {
 }
 
 // Convert a fraction in [0, 1) to binary, stopping after maxBits digits.
-// Use for interview-style binary fraction problems. Some fractions never end.
+// Returns "Error" for an invalid input. Appends "..." when the output is truncated.
+// O(emitted digits) time and space.
 string fractionToBinary(long double num, int maxBits = 64) {
-    if (num < 0 || num >= 1 || maxBits < 0) return "Error";
+    if (!(0 <= num && num < 1) || maxBits < 0) return "Error";
 
     string result = ".";
     for (int i = 0; i < maxBits && num != 0; ++i) {

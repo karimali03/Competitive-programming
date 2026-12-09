@@ -22,7 +22,6 @@
 // - Edge [u,v] on SP if: da[u] + db[v] + 1 == da[b]
 
 
-
 // Function to find the shortest cycle in a directed unweighted graph
 int shortestCycle(int n, vector<vector<int>>& adj) { // O( n(n+m) )
     int minCycle = INT_MAX; // Track the shortest cycle length
@@ -31,7 +30,6 @@ int shortestCycle(int n, vector<vector<int>>& adj) { // O( n(n+m) )
     for (int src = 0; src < n; ++src) {
         // BFS setup
         vector<int> dist(n, -1); // Distance from src to each vertex
-        vector<int> parent(n, -1); // Parent for tracking path (optional)
         queue<int> q;
         
         dist[src] = 0;
@@ -47,15 +45,12 @@ int shortestCycle(int n, vector<vector<int>>& adj) { // O( n(n+m) )
                 // If neighbor not visited, add to queue
                 if (dist[v] == -1) {
                     dist[v] = dist[u] + 1;
-                    parent[v] = u;
                     q.push(v);
                 }
-                // If neighbor is the source vertex and not the parent,
+                // If neighbor is the source vertex,
                 // we found a cycle
                 else if (v == src) {
                     minCycle = min(minCycle, dist[u] + 1);
-                    // No need to continue this BFS
-                    break;
                 }
             }
         }
@@ -64,9 +59,6 @@ int shortestCycle(int n, vector<vector<int>>& adj) { // O( n(n+m) )
     // Return -1 if no cycle found, otherwise return shortest cycle length
     return (minCycle == INT_MAX) ? -1 : minCycle;
 }
-
-
-
 
 
 // Function to find the shortest walk of even length from s to t

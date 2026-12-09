@@ -34,39 +34,7 @@ ostream &operator<<(ostream &out, const vector<T> &v) {
 }
 
 void solve(int test_case) {
-    int n,k; cin>>n>>k;
-    vi frq(n+1);
-    for(int i = 0;i < n ; i++){
-        int x; cin>>x;
-        frq[x]++;
-    }
-    auto can = [&](int x) -> bool{
-        vi freq = frq;
-        int rem = n;
-        int s = k + n + x * 2 - 1;
-        int p = n;
-        while(rem > 0){
-            while(!freq[p]) p--;
-            if(p <= s){
-                freq[p]--; s--; rem--;
-            }else{
-                freq[p]--; freq[(p+1)/2] += 2; rem++; x--;
-                if(x < 0) return false;
-            }
-        };
-        return true;
-    };
-    int l = 0,r = n;
-    int ans = 0;
-    while(l<=r){
-        int m = (l+r)/2;
-        if(can(m)){
-            ans = m; r = m-1;
-        }else{
-            l = m+1;
-        }
-    }
-    cout<<ans*2+n<<ln;
+    
 }
 
 signed main() {

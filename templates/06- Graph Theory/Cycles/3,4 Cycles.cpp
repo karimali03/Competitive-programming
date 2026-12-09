@@ -1,9 +1,10 @@
 const int N = 3e5 + 9;
-
-/*given a simple undirected graph with n nodes and m edges
+/*
+given a simple undirected graph with n nodes and m edges
 with no self loops or multiple edges
 find the number of 3 and 4 length cycles
-two cycles are different if their edge collections are different*/
+two cycles are different if their edge collections are different
+*/
 vector<int> g[N], G[N];
 int val[N];
 int deg[N];//degrees, precalc it

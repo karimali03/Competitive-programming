@@ -54,6 +54,30 @@ ll inverseGrayCode(ll gray) {
     return value;
 }
 
+// sum of every subset, O(1) per subset
+ll sum = 0;                                   // subset 0 = empty
+for (ll i = 1; i < (1LL << n); ++i) {
+    int bit = __builtin_ctzll(i);             // the one element that changes
+    ll g = grayCode(i);
+    if (g >> bit & 1) sum += a[bit];          // it was added
+    else              sum -= a[bit];          // it was removed
+    // now 'sum' is the sum of subset g
+}
+
+
+
+
+// Smallest unsigned 64-bit value greater than x with the same popcount.
+// Writes the result to next and returns true, or returns false if absent.
+// O(1) time and space.
+bool nextSamePopcount(unsigned long long x, unsigned long long& next) {
+    if (x == 0) return false;
+    unsigned long long lowest = x & -x;
+    unsigned long long carry = x + lowest;
+    if (carry == 0) return false;
+    next = carry | (((carry ^ x) >> 2) / lowest);
+    return true;
+} 
 /*
 Common enumeration patterns:
 

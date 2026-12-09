@@ -1,6 +1,6 @@
 // DFS edge walk (Euler tour), size = 2*n-1.
+// Tree walk in O(n) time and space. Each contiguous slice visits a connected subtree.
 // Each edge is traversed twice.
-// Any contiguous subarray induces a connected subtree.
 // Vertices may appear multiple times.
 int n; cin>>n;
 vector<vector<int>>adj(n);

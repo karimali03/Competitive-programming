@@ -1,8 +1,3 @@
-#include <bits/stdc++.h>
-using namespace std;
-
-using ll = long long;
-
 const ll INF = 4e18;
 
 struct Edge {
@@ -11,9 +6,7 @@ struct Edge {
 };
 
 /*
-========================================================
 1) NORMAL BELLMAN-FORD
-========================================================
 
 Use:
 - Single source shortest paths
@@ -36,10 +29,8 @@ vector<ll> bellman(
 ) {
     vector<ll> d(n, INF);
     d[src] = 0;
-
     for (int i = 0; i < n - 1; i++) {
         bool changed = false;
-
         for (auto [u, v, w] : edges) {
             if (d[u] == INF) continue;
 
@@ -48,19 +39,14 @@ vector<ll> bellman(
                 changed = true;
             }
         }
-
-        if (!changed)
-            break;
+        if (!changed) break;
     }
-
     return d;
 }
 
 
 /*
-========================================================
 2) NEGATIVE CYCLE REACHABLE FROM SOURCE
-========================================================
 
 Use:
 - Need to know whether a negative cycle is reachable
@@ -79,7 +65,6 @@ cycle vertices, with first vertex repeated at end.
 Example:
 2 5 7 2
 */
-
 vector<int> neg_cycle_from_src(
     int n,
     const vector<Edge>& edges,
@@ -94,7 +79,6 @@ vector<int> neg_cycle_from_src(
 
     for (int i = 0; i < n; i++) {
         x = -1;
-
         for (auto [u, v, w] : edges) {
             if (d[u] == INF) continue;
 
@@ -106,42 +90,31 @@ vector<int> neg_cycle_from_src(
         }
 
         // No changes -> negative cycle impossible
-        if (x == -1)
-            return {};
+        if (x == -1) return {};
     }
-
     /*
         x was relaxed on iteration n.
-
         x may only be reachable FROM the cycle.
-
         Jump n parents to guarantee we enter the cycle.
     */
     for (int i = 0; i < n; i++)
         x = par[x];
 
     vector<int> cyc;
-
     int v = x;
-
     do {
         cyc.push_back(v);
         v = par[v];
     } while (v != x);
-
     cyc.push_back(x);
-
     // Parent pointers go backwards.
     reverse(cyc.begin(), cyc.end());
-
     return cyc;
 }
 
 
 /*
-========================================================
 3) FIND ANY NEGATIVE CYCLE IN THE GRAPH
-========================================================
 
 Use:
 - Negative cycle may be in any disconnected component.
@@ -170,10 +143,8 @@ vector<int> any_neg_cycle(
     vector<int> par(n, -1);
 
     int x = -1;
-
     for (int i = 0; i < n; i++) {
         x = -1;
-
         for (auto [u, v, w] : edges) {
             if (d[v] > d[u] + w) {
                 d[v] = d[u] + w;
@@ -181,36 +152,28 @@ vector<int> any_neg_cycle(
                 x = v;
             }
         }
-
         if (x == -1)
             return {};
     }
-
     // Enter the cycle.
     for (int i = 0; i < n; i++)
         x = par[x];
-
     vector<int> cyc;
 
     int v = x;
-
     do {
         cyc.push_back(v);
         v = par[v];
     } while (v != x);
 
     cyc.push_back(x);
-
     reverse(cyc.begin(), cyc.end());
-
     return cyc;
 }
 
 
 /*
-========================================================
 4) SHORTEST PATH + NEGATIVE CYCLE EFFECT
-========================================================
 
 Use:
 Need to classify every vertex:
@@ -229,14 +192,12 @@ O(V + E)
 Total:
 O(V * E)
 */
-
 vector<ll> bellman_neg_inf(
     int n,
     const vector<Edge>& edges,
     int src
 ) {
     vector<ll> d(n, INF);
-
     // Normal graph needed for BFS propagation.
     vector<vector<int>> g(n);
 
@@ -249,36 +210,26 @@ vector<ll> bellman_neg_inf(
 
     for (int i = 0; i < n; i++) {
         bool changed = false;
-
         for (auto [u, v, w] : edges) {
             if (d[u] == INF) continue;
-
             if (d[v] > d[u] + w) {
                 d[v] = d[u] + w;
                 changed = true;
-
-                /*
-                    Relaxed on nth iteration:
-                    affected by some reachable negative cycle.
-                */
+                //  Relaxed on nth iteration:
+                //  affected by some reachable negative cycle.
                 if (i == n - 1)
                     bad[v] = 1;
             }
         }
-
-        if (!changed)
-            break;
+        if (!changed)  break;
     }
 
-    /*
-        Anything reachable from a bad vertex
-        is also -INF.
-    */
+    //  Anything reachable from a bad vertex
+    //  is also -INF.
     queue<int> q;
 
     for (int i = 0; i < n; i++) {
-        if (bad[i])
-            q.push(i);
+        if (bad[i])  q.push(i);
     }
 
     while (!q.empty()) {
@@ -287,7 +238,6 @@ vector<ll> bellman_neg_inf(
 
         for (int v : g[u]) {
             if (bad[v]) continue;
-
             bad[v] = 1;
             q.push(v);
         }
@@ -303,9 +253,7 @@ vector<ll> bellman_neg_inf(
 
 
 /*
-========================================================
 5) SHORTEST PATH USING AT MOST K EDGES
-========================================================
 
 Use:
 "Find shortest path using at most k edges/flights/etc."
@@ -333,11 +281,7 @@ vector<ll> bellman_k_edges(
 
         for (auto [u, v, w] : edges) {
             if (d[u] == INF) continue;
-
-            nd[v] = min(
-                nd[v],
-                d[u] + w
-            );
+            nd[v] = min(nd[v],d[u] + w);
         }
 
         d.swap(nd);
@@ -348,9 +292,7 @@ vector<ll> bellman_k_edges(
 
 
 /*
-========================================================
 6) BELLMAN + PATH RECONSTRUCTION
-========================================================
 
 Use:
 Need shortest distances AND path.

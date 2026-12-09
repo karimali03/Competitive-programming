@@ -1,4 +1,4 @@
-const int OO = 2 * 1e6 * 1000;	
+const int OO = numeric_limits<int>::max();
 
 
 struct edge {
@@ -16,8 +16,10 @@ struct edge {
 // O(E logV)
 int MST(const vector<vector<edge>> &adjList, int n, int src=0) {
 	vector<int> dist(n, OO);
-	vector<bool> vis(n, 0);
+	vector<bool> vis(n, false), queued(n, false);
+	if (n == 0) return 0;
 	dist[src] = 0;
+	queued[src] = true;
 	int mstCost = 0;
 
 	priority_queue<edge> q;	// small to large
@@ -37,7 +39,8 @@ int MST(const vector<vector<edge>> &adjList, int n, int src=0) {
 		for (const auto &edge : adjList[mnIdx]) {	// relax
 			int to = edge.to, weight = edge.w;
 
-			if (dist[to] > weight) {
+			if (!vis[to] && (!queued[to] || dist[to] > weight)) {
+				queued[to] = true;
 				dist[to] = weight;
 				q.push( {to, dist[to] });
 			}
