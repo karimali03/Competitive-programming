@@ -2,7 +2,7 @@ struct dsu {
     vector<int> size, par;
     int cc;
 
-    dsu(int n) :size(n, 1), par(n),cc(n) {
+    dsu(int n) : size(n, 1), par(n), cc(n) {
         for (int i = 0; i < n; i++) par[i] = i;
     }
 
@@ -10,6 +10,9 @@ struct dsu {
         if (x == par[x]) return x;
         return par[x] = get(par[x]);
     }
+
+    bool same(int x, int y) { return get(x) == get(y); }
+    int getSize(int x) { return size[get(x)]; }
 
     bool merge(int x, int y) {
         x = get(x);
@@ -21,5 +24,4 @@ struct dsu {
         cc--;
         return true;
     }
-
 };

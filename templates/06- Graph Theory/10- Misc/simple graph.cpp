@@ -1,10 +1,7 @@
-#include <iostream>
-#include <vector>
-#include <algorithm>
-#include <numeric>
-
-using namespace std;
-
+// ERDŐS–GALLAI: does a SIMPLE undirected graph (no loops, no multi-edges)
+// exist with exactly these degrees?  O(n log n).  Only DECIDES, doesn't build.
+// Condition, d sorted desc, for every k:
+//   d1+..+dk <= k(k-1) + sum_{i>k} min(d_i, k)      and  sum d even
 // Function to check if a sequence of degrees can form a simple graph
 bool is_valid_simple_graph(vector<int> degrees) {
     int n = degrees.size();
